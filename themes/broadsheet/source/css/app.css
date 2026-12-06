@@ -22,6 +22,7 @@
   :root {
     color-scheme: light;
     --site-background: #efe9dc;
+    --site-width: 56rem;
   }
 
   html {
@@ -45,6 +46,12 @@
 
   .site-navbar {
     background: var(--site-background);
+  }
+
+  /* 紙面の幅。広い画面では左右に余白を取って中央に寄せる（狭い画面では左右 1.5vw） */
+  .site-frame {
+    width: min(100% - 3vw, var(--site-width));
+    margin-inline: auto;
   }
 
   img {
@@ -140,7 +147,7 @@
     top: 50%;
     z-index: 2;
     font-family: var(--font-sans);
-    font-size: 0.66rem;
+    font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     line-height: 1.6;
@@ -179,6 +186,12 @@
   .nav-bi-list {
     padding-inline: 1.5rem;
     margin-inline: -1.5rem;
+  }
+
+  /* トップの一覧：枠の高さに収まらない分は中でスクロールする */
+  .home-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: currentColor transparent;
   }
 
   /* 題字（欧文）：活字を寄せ集めて組み、一文字だけ傾いて朱になる */
@@ -1040,11 +1053,11 @@
   .nav-bi-list { column-gap: 0.85rem; }
 }
 
-/* 和文の紹介文は段組みの高さを固定しない */
+/* 和文の紹介文は紙面を狭くしたので段組みにしない */
 @media (min-width: 900px) {
   .home-flow-copy {
+    columns: auto;
     height: auto;
-    column-fill: balance;
   }
 }
 

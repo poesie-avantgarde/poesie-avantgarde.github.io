@@ -2,7 +2,6 @@
 const posts = page.posts ? page.posts.toArray() : site.posts.sort('date', -1).toArray();
 const currentIndexPage = Number(page.current || 1);
 const isFirstIndexPage = currentIndexPage === 1;
-const featuredPost = isFirstIndexPage && posts.length ? (posts.find(post => post.featured) || posts[0]) : null;
 const latestPosts = isFirstIndexPage
   ? posts.slice(0, theme.home.snippets_limit || 6)
   : [];
@@ -20,114 +19,76 @@ const meetingPosts = site.posts.sort('date', -1).toArray()
 
 <% if (isFirstIndexPage) { %>
 <section class="px-4 sm:px-6 lg:px-10 xl:px-12">
-  <div class="space-y-6">
-    <div class="grid gap-6 border-y-2 py-4 border-black/50 md:grid-cols-[minmax(0,1.6fr)_20rem] md:items-start">
-      <div class="bg-paper px-5 py-5 sm:px-6 sm:py-6">
-        <p class="eyebrow"><%= theme.edition_label || 'Featured' %></p>
-        <h1 class="sr-only"><%= config.title || theme.brand_title %></h1>
-        <div class="home-flow-copy mt-5 font-serif text-[0.98rem] leading-8 text-black/85">
-          <% [].concat(home.deck || config.description || theme.deck).forEach(function(para) { %><p><%= para %></p><% }) %>
-        </div>
+  <div class="grid gap-6 border-y-2 py-4 border-black/50 md:grid-cols-[minmax(0,1.6fr)_20rem]">
+    <div class="bg-paper px-5 py-5 sm:px-6 sm:py-6 md:min-h-[17rem]">
+      <p class="eyebrow"><%= theme.edition_label || 'Featured' %></p>
+      <h1 class="sr-only"><%= config.title || theme.brand_title %></h1>
+      <div class="home-flow-copy mt-5 font-serif text-[0.98rem] leading-8 text-black/85">
+        <% [].concat(home.deck || config.description || theme.deck).forEach(function(para) { %><p><%= para %></p><% }) %>
       </div>
-
-      <aside class="hidden md:block">
-        <div class="bg-black p-6 text-paper">
-          <p class="eyebrow is-coral"><%= theme.author_card.kicker %></p>
-          <ol class="mt-4 divide-y divide-white/20">
-            <% meetingPosts.forEach(function(post) { %>
-              <li class="py-2.5">
-                <a href="<%= url_for(post.path) %>" class="group block">
-                  <span class="block text-[0.72rem] tracking-[0.12em] text-paper/60"><%= post.kicker || '' %>　<%= date(post.date, 'YYYY.MM.DD') %></span>
-                  <span class="mt-0.5 block text-[0.9rem] leading-6 group-hover:text-coral"><%= (post.title || '').replace(/^第.回研究会\s*/, '') %></span>
-                </a>
-              </li>
-            <% }) %>
-          </ol>
-          <% if (theme.author_card.link && theme.author_card.link_label) { %>
-            <a href="<%= url_for(theme.author_card.link) %>" class="mt-4 inline-block text-[0.78rem] tracking-[0.12em] underline underline-offset-4 hover:text-coral"><%= theme.author_card.link_label %> →</a>
-          <% } %>
-        </div>
-      </aside>
     </div>
+
+    <%# 高さは左の紹介文に合わせ、はみ出す分は中でスクロールする %>
+    <aside class="relative hidden md:block">
+      <div class="flex flex-col bg-black p-6 text-paper md:absolute md:inset-0">
+        <p class="eyebrow is-coral self-start"><%= theme.author_card.kicker %></p>
+        <ol class="home-scroll mt-4 min-h-0 flex-1 divide-y divide-white/20 overflow-y-auto pr-2">
+          <% meetingPosts.forEach(function(post) { %>
+            <li class="py-2.5">
+              <a href="<%= url_for(post.path) %>" class="group block">
+                <span class="block text-[0.72rem] tracking-[0.12em] text-paper/60"><%= post.kicker || '' %>　<%= date(post.date, 'YYYY.MM.DD') %></span>
+                <span class="mt-0.5 block text-[0.9rem] leading-6 group-hover:text-coral"><%= (post.title || '').replace(/^第.回研究会\s*/, '') %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ol>
+        <% if (theme.author_card.link && theme.author_card.link_label) { %>
+          <a href="<%= url_for(theme.author_card.link) %>" class="mt-3 inline-block self-start text-[0.78rem] tracking-[0.12em] underline underline-offset-4 hover:text-coral"><%= theme.author_card.link_label %> →</a>
+        <% } %>
+      </div>
+    </aside>
   </div>
 </section>
 <% } %>
 
 <section class="mt-10 space-y-10">
-  
+
   <% if (isFirstIndexPage) { %>
-  <div class="grid gap-8 border-b border-black/40 px-4 pb-8 sm:grid-cols-2 sm:px-6 lg:px-10 xl:grid-cols-[minmax(0,1.5fr)_22rem] xl:items-stretch xl:px-12">
-    <!-- Featured Story -->
-    <% if (featuredPost) { %>
-      <article class="pr-4 sm:border-r-2 border-black/50  group flex h-full flex-col overflow-hidden">
-        <div class="h-full">
-          <!-- Content -->
-          <div class="flex h-full flex-col p-5 sm:p-6">
-            <div>
-              <p class="eyebrow is-coral">
-                <%= theme.home.lead_label || 'Lead Story' %>
-              </p>
-              <div class="mt-4">
-                <%- partial('_partial/article-meta', { post: featuredPost }) %>
-              </div>
+  <div class="grid gap-8 border-b border-black/40 px-4 pb-8 sm:px-6 md:grid-cols-[minmax(0,1.6fr)_20rem] lg:px-10 xl:px-12">
+    <!-- 過去の研究会 -->
+    <div>
+      <div class="border-b border-black pb-3">
+        <p class="eyebrow"><%= theme.home.meetings_label || '過去の研究会' %></p>
+      </div>
+      <ol class="divide-y divide-black/20">
+        <% meetingPosts.forEach(function(post) { %>
+          <li class="py-4">
+            <p class="font-[family-name:var(--font-type)] text-[0.78rem] tracking-[0.08em] text-black/70"><%= post.kicker || '' %>　<%= date(post.date, 'YYYY.MM.DD') %></p>
+            <h2 class="mt-1 font-serif text-[1.05rem] font-extrabold leading-[1.6]">
+              <a href="<%= url_for(post.path) %>" class="transition-colors hover:text-blue-700"><%= (post.title || '').replace(/^第.回研究会\s*/, '') %></a>
+            </h2>
+            <% if (post.description) { %><p class="mt-1 text-[0.9rem] leading-7 text-black/72"><%= post.description %></p><% } %>
+          </li>
+        <% }) %>
+      </ol>
+    </div>
 
-              <h2 class="mt-4 font-serif text-[1.2rem] md:text-[1.4rem] font-extrabold leading-[1.55] tracking-[0.02em]">
-                <a href="<%= url_for(featuredPost.path) %>" class="transition-colors hover:text-blue-700">
-                  <%= featuredPost.title %>
-                </a>
-              </h2>
-
-              <div class="home-lead-copy mt-4 font-serif text-[0.98rem] leading-8 text-black/80">
-                <p>
-                  <%= editorial_summary(featuredPost, 220) %>
-                </p>
-              </div>
-            </div>
-
-            <!-- CTA -->
-            <div class="mt-6 pt-4 border-t border-black/15">
-              <a
-                href="<%= url_for(featuredPost.path) %>"
-                class="inline-flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.24em] transition-colors hover:text-blue-700"
-              >
-                全文を読む
-                <span aria-hidden="true">→</span>
-              </a>
-            </div>
-
-          </div>
-        </div>
-      </article>
-    <% } %>
-
-    <!-- Edition Notes -->
-    <div class="hidden sm:flex h-full flex-col justify-between space-y-6">
-      <div class="p-5">
-
-        <div class="flex items-center gap-4 border-b border-black pb-3">
+    <!-- お知らせ：高さは左の一覧に合わせ、はみ出す分は中でスクロールする -->
+    <div class="relative">
+      <div class="flex flex-col md:absolute md:inset-0">
+        <div class="border-b border-black pb-3">
           <p class="eyebrow is-cyan"><%= theme.home.notes_label || 'お知らせ' %></p>
         </div>
-
-        <div class="mt-5 space-y-6">
-
-          <% notesPosts.slice(0, 3).forEach(function(post) { %>
-            <article class="border-b border-black/20 pb-5 last:border-b-0 last:pb-0">
-
-              <%- partial('_partial/article-meta', { post: post }) %>
-
-              <h3 class="mt-2 font-serif text-[1.02rem] font-extrabold leading-[1.6]">
-                <a href="<%= url_for(post.path) %>" class="transition-colors hover:text-blue-700">
-                  <%= post.title %>
-                </a>
+        <div class="home-scroll min-h-0 flex-1 divide-y divide-black/20 overflow-y-auto pr-2">
+          <% notesPosts.forEach(function(post) { %>
+            <article class="py-4">
+              <p class="font-[family-name:var(--font-type)] text-[0.78rem] tracking-[0.08em] text-black/70"><%= date(post.date, 'YYYY.MM.DD') %></p>
+              <h3 class="mt-1 font-serif text-[1rem] font-extrabold leading-[1.6]">
+                <a href="<%= url_for(post.path) %>" class="transition-colors hover:text-blue-700"><%= post.title %></a>
               </h3>
-
-              <p class="mt-2 text-[0.9rem] leading-7 text-black/72 line-clamp-3">
-                <%= editorial_summary(post, 110) %>
-              </p>
-
+              <p class="mt-1 text-[0.88rem] leading-7 text-black/72 line-clamp-3"><%= post.description || editorial_summary(post, 90) %></p>
             </article>
           <% }) %>
-
         </div>
       </div>
     </div>
@@ -138,12 +99,10 @@ const meetingPosts = site.posts.sort('date', -1).toArray()
       <h1 class="mt-4 font-serif text-[1.4rem] font-extrabold leading-snug">
         <%= currentIndexPage %> ページ目
       </h1>
-      <p class="mt-4 max-w-3xl text-base leading-7 text-black/72">
-        これまでの記事を新しい順に並べています。
-      </p>
     </div>
   <% } %>
 
+  <% if (!isFirstIndexPage) { %>
   <!-- Article List -->
   <div class="px-4 sm:px-6 lg:px-10 xl:px-12">
     <div class="flex items-center gap-4 py-2">
@@ -170,6 +129,7 @@ const meetingPosts = site.posts.sort('date', -1).toArray()
   <div class="px-4 sm:px-6 lg:px-10 xl:px-12">
     <%- partial('_partial/pagination') %>
   </div>
+  <% } %>
 
   <!-- Sidebar -->
   <div class="xl:grid xl:grid-cols-3">

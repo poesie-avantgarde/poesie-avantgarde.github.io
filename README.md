@@ -56,7 +56,7 @@ npm run server     # http://localhost:4000
 
    | プロパティ | 値 |
    |---|---|
-   | `FOLDER_ID` | 「公開」フォルダの ID（URL の `folders/` の後ろ）。現在は `11g6m_EEcTyHiMSclDp1JNS3cv5HT6VgJ` |
+   | `FOLDER_ID` | 「公開」フォルダの ID（ドライブでフォルダを開いたときの URL の `folders/` の後ろ） |
    | `GITHUB_REPO` | `poesie-avantgarde/poesie-avantgarde.github.io` |
    | `GITHUB_TOKEN` | 上で作った鍵 |
    | `GITHUB_BRANCH` | `main`（省略可） |

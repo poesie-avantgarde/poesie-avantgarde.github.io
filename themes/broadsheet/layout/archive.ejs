@@ -1,20 +1,17 @@
 <%
 const archivePosts = page.posts ? page.posts.toArray() : [];
 let archiveTitle = 'アーカイブ';
-let archiveIntro = 'すべての記事を新しい順に並べています。';
+let archiveIntro = '';
 
 if (is_category()) {
   archiveTitle = page.category;
-  archiveIntro = (theme.category_intro && theme.category_intro[page.category]) || 'この分類の記事を新しい順に並べています。';
+  archiveIntro = (theme.category_intro && theme.category_intro[page.category]) || '';
 } else if (is_tag()) {
   archiveTitle = `#${page.tag}`;
-  archiveIntro = 'このタグの付いた記事です。';
 } else if (is_year()) {
   archiveTitle = `${page.year}年`;
-  archiveIntro = 'この年の記事です。';
 } else if (is_month()) {
   archiveTitle = `${page.year}年${page.month}月`;
-  archiveIntro = 'この月の記事です。';
 }
 %>
 
@@ -23,9 +20,11 @@ if (is_category()) {
     <div class="p-6 sm:p-8">
       <p class="eyebrow">アーカイブ</p>
       <h1 class="mt-5 font-serif text-[1.35rem] md:text-[1.6rem] font-extrabold leading-[1.5] tracking-[0.04em]"><%= archiveTitle %></h1>
+      <% if (archiveIntro) { %>
       <p class="mt-4 max-w-3xl text-base leading-7 text-black/78 sm:text-lg">
         <%= archiveIntro %>
       </p>
+      <% } %>
     </div>
 
     <div class="story-stack mt-6">

@@ -5,34 +5,15 @@
  * Markdown に書き出して一つにまとめ、GitHub のリポジトリに drive/bundle.json として送る。
  * 送ると GitHub Actions がサイトを作り直して公開する（数分）。
  *
- * 使い方（初回のみ。詳しくはリポジトリの README.md）
- *   1. スクリプトのプロパティに FOLDER_ID / GITHUB_REPO / GITHUB_TOKEN を入れる
- *   2. setup() を一度実行して、5分ごとの自動実行を登録する
- * すぐに反映したいときは publishNow() を実行する。
+ * 自動では送らない。原稿を直したら、エディタで publishNow を選んで実行する。
+ * 初回だけ、スクリプトのプロパティに FOLDER_ID / GITHUB_REPO / GITHUB_TOKEN を入れておく
+ * （詳しくはリポジトリの README.md）。
  */
 
 const FOLDERS = ['研究会', 'お知らせ', 'ページ'];
 const BUNDLE_PATH = 'drive/bundle.json';
-// 書いている最中のものを途中で出さないよう、最後の編集からこの秒数は待つ
-const QUIET_SECONDS = 90;
-
-function setup() {
-  ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'sync')
-    .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('sync').timeBased().everyMinutes(5).create();
-  publishNow();
-}
 
 function publishNow() {
-  run_(true);
-}
-
-function sync() {
-  run_(false);
-}
-
-function run_(force) {
   const props = PropertiesService.getScriptProperties();
   const cfg = {
     folderId: props.getProperty('FOLDER_ID'),
@@ -45,19 +26,9 @@ function run_(force) {
   }
 
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
+  if (!lock.tryLock(1000)) throw new Error('ほかの実行が終わってから、もう一度実行してください。');
   try {
-    const files = listDocs_(cfg.folderId);
-
-    // 何も変わっていなければ、ここで終わる（ドキュメントを開かずに済む）
-    const signature = files.map(f => [f.id, f.folder, f.title, f.updated.getTime()].join('|')).sort().join('\n');
-    if (!force && signature === props.getProperty('LAST_SIGNATURE')) return;
-
-    // 編集の途中なら、次の回に回す
-    const newest = files.reduce((m, f) => Math.max(m, f.updated.getTime()), 0);
-    if (!force && Date.now() - newest < QUIET_SECONDS * 1000) return;
-
-    const docs = files.map(f => ({
+    const docs = listDocs_(cfg.folderId).map(f => ({
       id: f.id,
       title: f.title,
       folder: f.folder,
@@ -66,19 +37,9 @@ function run_(force) {
     }));
     docs.sort((a, b) => (a.id < b.id ? -1 : 1));
 
-    // 中身が同じなら送らない（コメントだけ付いた、など）
-    const contentHash = hash_(JSON.stringify(docs.map(d => [d.id, d.title, d.folder, d.markdown])));
-    if (!force && contentHash === props.getProperty('LAST_CONTENT_HASH')) {
-      props.setProperty('LAST_SIGNATURE', signature);
-      return;
-    }
-
     const bundle = JSON.stringify({ generated: new Date().toISOString(), docs: docs }, null, 1) + '\n';
     putFile_(cfg, BUNDLE_PATH, bundle, '原稿を更新（Google ドライブから）');
-
-    props.setProperty('LAST_SIGNATURE', signature);
-    props.setProperty('LAST_CONTENT_HASH', contentHash);
-    console.log('送りました: ' + docs.length + ' 件');
+    console.log('送りました: ' + docs.length + ' 件。数分でサイトに反映されます。');
   } finally {
     lock.releaseLock();
   }
@@ -146,8 +107,4 @@ function putFile_(cfg, path, text, message) {
   if (res.getResponseCode() >= 300) {
     throw new Error('GitHub への送信に失敗しました: ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300));
   }
-}
-
-function hash_(text) {
-  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8));
 }

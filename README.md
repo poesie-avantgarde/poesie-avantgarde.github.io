@@ -16,10 +16,10 @@
 ```
 
 1. 「公開」の中のドキュメントを編集する
-2. Apps Script（`tools/apps-script/Code.gs`）が5分ごとに変更を調べ、最後の編集から90秒たったら、全ドキュメントを Markdown にまとめて `drive/bundle.json` としてこのリポジトリに送る
+2. Apps Script（`tools/apps-script/Code.gs`）の画面で `publishNow` を選んで実行する。全ドキュメントが Markdown にまとめられ、`drive/bundle.json` としてこのリポジトリに送られる
 3. GitHub Actions が `tools/drive-sync.mjs` で記事に変換し、サイトを作り直して公開する
 
-編集してから公開まで、おおよそ5〜8分です。すぐに出したいときは、Apps Script の画面で `publishNow` を実行します。
+自動では送りません。`publishNow` を実行してから公開まで、2〜3分ほどです。
 
 ドキュメントの書き方は、ドライブの「書き方」ドキュメントにまとめてあります。
 
@@ -61,7 +61,7 @@ npm run server     # http://localhost:4000
    | `GITHUB_TOKEN` | 上で作った鍵 |
    | `GITHUB_BRANCH` | `main`（省略可） |
 
-5. エディタで `setup` を選んで実行し、権限を許可する。5分ごとの自動実行が登録され、その場で一度送られる
+5. エディタで `publishNow` を選んで実行し、権限を許可する。その場で一度送られる
 
 ### 3. 編集する人
 

@@ -3,7 +3,14 @@
 const siteName = (config.title && config.title !== 'Hexo') ? config.title : (theme.brand_title || 'The Broadsheet Theme');
 const deck = config.description || theme.deck || 'A classic, editorial-style web theme designed for modern storytellers, visual blogs, and art collages.';
 const menuEntries = [].concat(theme.menu || []);
-const isHere = item => item.url === '/' ? is_home() : is_current(item.url);
+// いまのページの項目に印を付ける。分類のページを指す項目は、その分類の記事を開いているときにも付ける
+const categoryOf = url => { const m = String(url).match(/^\/categories\/([^/]+)\/$/); return m ? decodeURI(m[1]) : null; };
+const isHere = item => {
+  if (item.url === '/') return is_home();
+  if (is_current(item.url)) return true;
+  const category = categoryOf(item.url);
+  return !!(category && is_post() && page.categories && page.categories.toArray().some(c => c.name === category));
+};
 const searchPosts = site.posts
   ? site.posts.sort('date', -1).toArray().map(function(post) {
       return {

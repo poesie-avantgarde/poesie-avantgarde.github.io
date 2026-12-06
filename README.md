@@ -25,6 +25,12 @@
 
 `source/_posts/`、`source/*/index.md`、`source/_data/home.json` は `drive/bundle.json` から作るものなので、直接編集しないでください（Git にも入れていません）。
 
+### 原稿とコードの分担
+
+- **文章の正本は Google ドキュメントだけ**です。記事やページの文面を直すときは、誰が直す場合もドキュメントを編集し、`publishNow` で送ります。
+- `drive/bundle.json` は `publishNow` だけが書き換えます。手で編集したり、手元から push したりしません。`publishNow` は毎回すべてのドキュメントの最新の状態を送るので、先に誰かが送った内容が古いまま残ることはありません。
+- 見た目やしくみ（`themes/`、`tools/`、`_config.yml` など）は Git で直して push します。`drive/bundle.json` には触れないので、原稿の送信とぶつかりません。手元で作業するときは、始める前に `git pull` で `publishNow` からの更新を取り込みます。
+
 ## 手元で見る
 
 ```sh

@@ -4,7 +4,7 @@ menu:
   - { en: About, ja: 研究会, url: /about/ }
   - { en: Meetings, ja: 開催記録, url: /categories/研究会/ }
   - { en: Members, ja: メンバー, url: /members/ }
-  - { en: Works, ja: 成果, url: /travaux/ }
+  - { en: Works, ja: 刊行物, url: /travaux/ }
   - { en: Archive, ja: アーカイブ, url: /archives/ }
 
 favicon: /favicon.svg
@@ -53,7 +53,7 @@ home:
 glance: [記事, 研究会, お知らせ]
 
 seo:
-  description: レトリスムと戦後前衛研究会の公式サイト。開催記録、メンバー、成果などを掲載しています。
+  description: レトリスムと戦後前衛研究会の公式サイト。開催記録、メンバー、刊行物などを掲載しています。
   keywords: レトリスム, イジドール・イズー, 戦後前衛, 前衛詩
   default_og_image: ''
 

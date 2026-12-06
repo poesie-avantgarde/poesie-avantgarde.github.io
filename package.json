@@ -5,11 +5,12 @@
   "license": "MIT",
   "scripts": {
     "build:css": "tailwindcss -i ./themes/broadsheet/source/css/app.css -o ./themes/broadsheet/source/css/generated.css --minify",
-    "build": "npm run build:css && hexo generate",
+    "build": "npm run sync && npm run build:css && hexo generate",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
-    "server": "npm run build:css && hexo server",
-    "watch:css": "tailwindcss -i ./themes/broadsheet/source/css/app.css -o ./themes/broadsheet/source/css/generated.css --watch"
+    "server": "npm run sync && npm run build:css && hexo server",
+    "watch:css": "tailwindcss -i ./themes/broadsheet/source/css/app.css -o ./themes/broadsheet/source/css/generated.css --watch",
+    "sync": "node tools/drive-sync.mjs"
   },
   "hexo": {
     "version": "8.1.1"
@@ -24,7 +25,9 @@
     "hexo-renderer-marked": "^7.0.0",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
-    "hexo-theme-landscape": "^1.0.0"
+    "hexo-theme-landscape": "^1.0.0",
+    "js-yaml": "^4.3.2",
+    "marked": "^15.0.12"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.2.4",

@@ -1,444 +1,72 @@
-# Broadsheet Hexo Theme | [Demo](https://broadsheet-blog.netlify.app/)
+# レトリスムと戦後前衛研究会 公式サイト
 
-This project is a demo Hexo site for the local custom theme named `broadsheet`.
+[Hexo](https://hexo.io/) と、[Broadsheet](https://github.com/Lame-Fortuna/broadsheet) テーマ（MIT）を研究会向けに改造したもので作っています。
 
-The posts, author names, URLs, images, and sample copy are intentionally demo material. They exist to show how the theme handles different article patterns, metadata, images, and homepage sections before the theme is used for a real publication.
+## しくみ
 
-## Stack
+記事とページの原稿は、Google ドライブの「レトリスムと戦後前衛研究会 サイト原稿」フォルダにある Google ドキュメントです。
 
-- `Hexo 8`
-- `EJS` templates
-- `Tailwind CSS 4`
-- `Flowbite` for the homepage carousel behavior
-
-## Requirements
-
-- `Node.js` 20+
-- `npm`
-
-## Theme Installation
-
-To use `broadsheet` in another Hexo site:
-
-1. Copy or clone the theme into the target site's theme directory:
-
-```text
-themes/broadsheet/
+```
+サイト原稿/
+├─ 公開/
+│   ├─ 研究会/    … 研究会の記録（開催記録に並ぶ）
+│   ├─ お知らせ/  … お知らせ（トップの「お知らせ」欄に並ぶ）
+│   └─ ページ/    … 研究会について・メンバー・成果・トップの紹介文（題は使わない）
+└─ 下書き/        … ここに置いたものは公開されない
 ```
 
-2. Set the theme in the target site's root `_config.yml`:
+1. 「公開」の中のドキュメントを編集する
+2. Apps Script（`tools/apps-script/Code.gs`）が5分ごとに変更を調べ、最後の編集から90秒たったら、全ドキュメントを Markdown にまとめて `drive/bundle.json` としてこのリポジトリに送る
+3. GitHub Actions が `tools/drive-sync.mjs` で記事に変換し、サイトを作り直して公開する
 
-```yaml
-theme: broadsheet
+編集してから公開まで、おおよそ5〜8分です。すぐに出したいときは、Apps Script の画面で `publishNow` を実行します。
+
+ドキュメントの書き方は、ドライブの「書き方」ドキュメントにまとめてあります。
+
+`source/_posts/`、`source/*/index.md`、`source/_data/home.json` は `drive/bundle.json` から作るものなので、直接編集しないでください（Git にも入れていません）。
+
+## 手元で見る
+
+```sh
+npm ci
+npm run server     # http://localhost:4000
 ```
 
-3. Install the Hexo packages used by the theme:
+`npm run server` と `npm run build` は、最初に `drive/bundle.json` から記事を書き出します。最新の原稿で見るときは、先に `git pull` してください。
 
-```bash
-npm install hexo-renderer-ejs hexo-renderer-marked hexo-generator-index hexo-generator-archive hexo-generator-category hexo-generator-tag
-```
+## 最初の設定（一度だけ）
 
-The theme ships with compiled CSS and the vendored carousel script:
+### 1. GitHub
 
-```text
-themes/broadsheet/source/css/generated.css
-themes/broadsheet/source/js/flowbite.min.js
-```
+1. Organization `poesie-avantgarde` に `poesie-avantgarde.github.io` という名前のリポジトリを作り、このフォルダの中身を push する
+2. リポジトリの Settings → Pages → Source を「GitHub Actions」にする
+3. `_config.yml` の `url` が `https://poesie-avantgarde.github.io` になっていることを確かめる
+4. Apps Script から送るための鍵を作る：GitHub の Settings → Developer settings → Fine-grained personal access tokens → Generate new token
+   - Resource owner：Organization
+   - Repository access：このリポジトリだけ
+   - Permissions：Contents を「Read and write」
+   - Organization の設定で fine-grained token が許可されていない場合は、先に許可する
 
-If you want to edit `themes/broadsheet/source/css/app.css`, install the CSS tooling and rebuild the generated file:
+### 2. Apps Script
 
-```bash
-npm install -D tailwindcss @tailwindcss/cli flowbite
-npm run build:css
-```
+1. ドライブのフォルダの持ち主のアカウントで [script.google.com](https://script.google.com/) を開き、新しいプロジェクトを作る
+2. `tools/apps-script/Code.gs` の中身を貼り付ける
+3. プロジェクトの設定で「appsscript.json マニフェスト ファイルをエディタで表示する」をオンにし、`tools/apps-script/appsscript.json` の中身を貼り付ける
+4. プロジェクトの設定 → スクリプト プロパティに次を入れる
 
-## Demo Site Install
+   | プロパティ | 値 |
+   |---|---|
+   | `FOLDER_ID` | 「公開」フォルダの ID（URL の `folders/` の後ろ）。現在は `11g6m_EEcTyHiMSclDp1JNS3cv5HT6VgJ` |
+   | `GITHUB_REPO` | `poesie-avantgarde/poesie-avantgarde.github.io` |
+   | `GITHUB_TOKEN` | 上で作った鍵 |
+   | `GITHUB_BRANCH` | `main`（省略可） |
 
-```bash
-npm install
-```
+5. エディタで `setup` を選んで実行し、権限を許可する。5分ごとの自動実行が登録され、その場で一度送られる
 
-## Run
+### 3. 編集する人
 
-Start the local Hexo server:
+「サイト原稿」フォルダを、編集を許可する人にだけ「編集者」として共有します。リンクを知っている全員に公開する設定にはしないでください。
 
-```bash
-npm run server
-```
+## 見た目の設定
 
-Default local URL:
-
-```text
-http://localhost:4000
-```
-
-If you want Tailwind to rebuild while you edit templates or styles, use a second terminal:
-
-```bash
-npm run watch:css
-```
-
-## Build
-
-Generate the production site:
-
-```bash
-npm run build
-```
-
-Clear Hexo cache and generated output:
-
-```bash
-npm run clean
-```
-
-Output is written to:
-
-```text
-./public/
-```
-
-## Theme Release Notes
-
-This repository commits the runtime assets needed by the demo theme:
-
-- `./themes/broadsheet/source/css/generated.css`: compiled Tailwind CSS
-- `./themes/broadsheet/source/js/flowbite.min.js`: vendored carousel runtime used by the homepage
-
-Edit `./themes/broadsheet/source/css/app.css`, then run:
-
-```bash
-npm run build:css
-```
-
-Do not edit `generated.css` directly unless you are intentionally replacing the compiled output.
-
-## Project Structure
-
-```text
-.
-|- _config.yml
-|- package.json
-|- source/
-|  `- _posts/
-`- themes/
-   `- broadsheet/
-      |- _config.yml
-      |- layout/
-      |- scripts/
-      `- source/
-         |- css/
-         |- images/
-         `- js/
-```
-
-## Main Files
-
-- `./_config.yml`: site-level Hexo config
-- `./themes/broadsheet/_config.yml`: theme copy, labels, nav, fallback images, and theme SEO defaults
-- `./themes/broadsheet/layout/`: page templates
-- `./themes/broadsheet/layout/_partial/`: reusable template partials
-- `./themes/broadsheet/scripts/helpers.js`: theme helper functions for summaries, cover images, and pattern handling
-- `./themes/broadsheet/source/css/app.css`: Tailwind source and custom component styles
-- `./themes/broadsheet/source/css/generated.css`: compiled CSS output
-
-## Commands
-
-- `npm run server`: build CSS, then start Hexo locally
-- `npm run watch:css`: watch and rebuild CSS
-- `npm run build`: build CSS and generate the static site
-- `npm run clean`: clear Hexo cache and generated files
-
-## Content Authoring
-
-Posts live in:
-
-```text
-./source/_posts/
-```
-
-Create a new post:
-
-```bash
-npx hexo new "Post Title"
-```
-
-Recommended front matter:
-
-```yaml
----
-title: Example Post
-date: 2026-04-29 12:00:00
-description: Short summary for listings and metadata.
-categories:
-  - essays
-tags:
-  - notes
-pattern: article
-featured: false
-hero_image: /images/example.jpg
----
-```
-
-Useful fields:
-
-- `description`: used for summaries and SEO description when present
-- `featured: true`: allows a post to be selected for the homepage lead slot
-- `hero_image`: used for metadata and listing images
-- `pattern`: selects the rendering structure for the article body
-
-If no explicit image is set, the theme tries this order:
-
-1. `hero_image`
-2. `cover`
-3. `thumbnail`
-4. `banner`
-5. first image found in the post body
-6. fallback image from theme config
-
-## Body Patterns
-
-The theme supports five body patterns:
-
-- `article`
-- `listicle`
-- `roundup`
-- `simple`
-- `freeform`
-
-### `article`
-
-Use for longer reviews, essays, and reported pieces.
-
-Behavior:
-
-- one column on smaller screens
-- two columns on wider screens
-- each heading is kept with its first paragraph in column flow
-- paragraphs, figures, lists, and blockquotes avoid splitting mid-item
-- sections are detected from `##`, `###`, and `####` headings
-
-Author normally in Markdown:
-
-```md
-Opening paragraphs.
-
-## First Section
-
-Text for the first section.
-
-## Second Section
-
-More text.
-```
-
-### `listicle`
-
-Use for rankings, checklists, guides, or long item-by-item features.
-
-Behavior:
-
-- each entry is a vertical section separated from the next
-- entries can include numbered or unnumbered headings
-- entries can include images, metadata rows, code snippets, lists, and paragraphs
-- content stays in the order you write it
-
-Recommended structure:
-
-```html
-<section class="listicle-entry">
-  <div>
-    <h2>1. Item Title</h2>
-    <div class="listicle-meta">
-      <span>Optional detail</span>
-    </div>
-    <p>First paragraph.</p>
-    <figure class="listicle-poster">
-      <img src="/images/example.jpg" alt="Example image">
-    </figure>
-    <p>Second paragraph.</p>
-  </div>
-</section>
-```
-
-### `roundup`
-
-Use for grouped short features or collections of compact sections.
-
-Behavior:
-
-- blocks stack vertically in column flow
-- each block can contain its own image
-- blocks do not require equal row heights
-
-Recommended structure:
-
-```html
-<div class="roundup-grid">
-  <section class="roundup-card">
-    <h2>Topic Title</h2>
-    <p>Paragraph one.</p>
-    <p>Paragraph two.</p>
-  </section>
-
-  <section class="roundup-card">
-    <img src="/images/example.jpg" alt="Inset image">
-    <h2>Another Topic</h2>
-    <p>Short write-up.</p>
-  </section>
-</div>
-```
-
-Compatibility aliases still exist in CSS:
-
-- `.topic-grid`
-- `.topic-card`
-
-Use `roundup-grid` and `roundup-card` for new content.
-
-### `simple`
-
-Use for standard posts with a little structure control.
-
-Available helper classes:
-
-- `.simple-wide`
-- `.simple-split`
-- `.simple-split reverse`
-- `.simple-image-side`
-- `.simple-image-side-left`
-- `.simple-image-side-right`
-
-For a reversed split, put the media first and the text second:
-
-```html
-<section class="simple-split reverse">
-  <figure>
-    <img src="/images/example.jpg" alt="Example image">
-  </figure>
-  <div>
-    <h2>Text Section</h2>
-    <p>Paragraph content goes here.</p>
-  </div>
-</section>
-```
-
-### `freeform`
-
-Use when you mostly want ordinary Markdown with the shared page framing and metadata handling.
-
-## How The Theme Works
-
-`./themes/broadsheet/scripts/helpers.js` provides the main theme helpers:
-
-- `editorial_summary(post, length)`: builds trimmed summaries for listings and metadata
-- `editorial_cover(post)`: resolves the best image for a post
-- `editorial_pattern(page)`: gets the pattern for the page
-- `editorial_pattern_label(page)`: returns the label used in the page metadata panel
-- `editorial_render_body(page)`: wraps `article` sections and keeps each heading with its first paragraph
-- `editorial_body_class(page)`: maps a post pattern to the correct body class string
-
-## CSS Build
-
-Source CSS:
-
-```text
-./themes/broadsheet/source/css/app.css
-```
-
-Compiled CSS:
-
-```text
-./themes/broadsheet/source/css/generated.css
-```
-
-Build command:
-
-```bash
-tailwindcss -i ./themes/broadsheet/source/css/app.css -o ./themes/broadsheet/source/css/generated.css --minify
-```
-
-## SEO
-
-SEO output is generated in:
-
-- `./themes/broadsheet/layout/_partial/head.ejs`
-- `./themes/broadsheet/layout/_partial/seo-json-ld.ejs`
-
-Included metadata:
-
-- page title
-- canonical URL
-- meta description
-- keywords
-- author
-- robots
-- Open Graph tags
-- Twitter card tags
-
-Structured data:
-
-- `Blog` on the homepage
-- `CollectionPage` on archive-like pages
-- `BlogPosting` on post pages
-
-Description priority:
-
-1. `page.description`
-2. generated summary from content
-3. `config.description`
-4. `theme.seo.description`
-
-Image priority:
-
-1. `hero_image`
-2. `cover`
-3. `thumbnail`
-4. `banner`
-5. first image in the post body
-6. theme fallback image
-
-Canonical URLs are built from:
-
-- `config.url`
-- the current page path
-
-Before deployment, update at minimum:
-
-- `title`
-- `description`
-- `keywords`
-- `author`
-- `url`
-- `timezone`
-
-## Sample Posts
-
-Current examples in `./source/_posts/`:
-
-- `Broadsheet Pattern Guide`: `listicle`
-- `Broadsheet Setup Guide`: `freeform`
-- `Three Buildings`: `simple`
-- `A New Era of Music Is Here`: `simple`
-- `Two Wheels Over Four`: `article`
-- `Insectes by Emile-Allain Seguy`: `roundup`
-
-## Deployment Checklist
-
-Before publishing:
-
-1. Update `./_config.yml` with the real site URL and metadata.
-2. Update `./themes/broadsheet/_config.yml` with final copy and theme-level defaults.
-3. Replace sample posts and placeholder images as needed.
-4. Run `npm run clean`.
-5. Run `npm run build`.
-
-## Screenshots
-
-![Broadsheet homepage](./screenshots/broadsheet-blog.netlify.app.jpg)
-
-![Music article](./screenshots/broadsheet-blog.netlify.app_a-new-era-of-music-is-here_.jpg)
-
-![Insectes article](./screenshots/broadsheet-blog.netlify.app_emile-allain-seguy-insectes-plates_.jpg)
-
-![Two Wheels Over Four article](./screenshots/broadsheet-blog.netlify.app_two-wheels-over-four_.jpg)
+メニュー、題字、トップの見出しラベル、フッターの文などは `themes/broadsheet/_config.yml` にあります。

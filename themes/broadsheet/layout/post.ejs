@@ -1,16 +1,18 @@
 <%
 const postTags = page.tags && page.tags.length ? page.tags.toArray() : [];
 const categoryList = page.categories && page.categories.length ? page.categories.toArray() : [];
-const patternLabel = editorial_pattern_label(page);
+// 研究会の記録記事は front matter の seance（開催情報）を右のパネルに出す
+const seance = page.seance || null;
+const kicker = page.kicker || (categoryList.length ? categoryList[0].name : '記事');
 %>
 
 <section class="mt-8 space-y-8">
   <article class="overflow-hidden px-4 sm:px-6 lg:px-10 xl:px-12">
     <div class="border-b border-black px-6 py-6 sm:px-8 xl:px-10">
-      <div class="grid gap-8 xl:grid-cols-[minmax(0,1.8fr)_minmax(18rem,0.95fr)] xl:items-start">
+      <div class="grid gap-8 <%= seance ? 'xl:grid-cols-[minmax(0,1.8fr)_minmax(18rem,0.95fr)]' : '' %> xl:items-start">
         <div>
-          <p class="text-[0.72rem] font-bold uppercase tracking-[0.15em]">Article</p>
-          <h1 class="mt-4 font-serif text-4xl md:text-5xl leading-[0.9]"><%= page.title %></h1>
+          <p class="eyebrow"><%= kicker %></p>
+          <h1 class="mt-5 font-serif text-[1.3rem] md:text-[1.55rem] font-extrabold leading-[1.6] tracking-[0.02em]"><%= page.title %></h1>
           <div class="mt-5">
             <%- partial('_partial/article-meta', { post: page }) %>
           </div>
@@ -21,13 +23,17 @@ const patternLabel = editorial_pattern_label(page);
           <% } %>
         </div>
 
-        <div class="bg-black text-paper p-6">
-          <p class="text-[0.72rem] font-bold uppercase tracking-[0.15em]">Pattern</p>
-          <p class="mt-4 font-serif text-3xl text-white leading-tight"><%= patternLabel %></p>
-          <p class="mt-4 text-sm leading-7">
-            This post uses a fixed layout pattern so structure stays intentional instead of drifting back into a generic blog format.
-          </p>
-        </div>
+        <% if (seance) { %>
+          <div class="seance-panel bg-black text-paper p-6 -rotate-1">
+            <p class="eyebrow is-coral is-flat">開催情報</p>
+            <dl class="mt-4 text-[0.95rem]">
+              <% if (seance.date) { %><dt>日時</dt><dd><%= seance.date %></dd><% } %>
+              <% if (seance.place) { %><dt>会場</dt><dd><%= seance.place %></dd><% } %>
+              <% if (seance.format) { %><dt>形式</dt><dd><%= seance.format %></dd><% } %>
+              <% if (seance.speakers) { %><dt>登壇</dt><dd><%= [].concat(seance.speakers).join('、') %></dd><% } %>
+            </dl>
+          </div>
+        <% } %>
       </div>
     </div>
 

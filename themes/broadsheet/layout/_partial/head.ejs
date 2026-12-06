@@ -3,7 +3,7 @@ const siteName = (config.title && config.title !== 'Hexo') ? config.title : (the
 let pageTitle = page.title || '';
 
 if (is_archive()) {
-  pageTitle = 'Archive';
+  pageTitle = 'アーカイブ';
 } else if (is_category()) {
   pageTitle = page.category;
 } else if (is_tag()) {
@@ -42,8 +42,7 @@ const absoluteImage = pageImage
   <link rel="canonical" href="<%= canonicalUrl %>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manufacturing+Consent&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Archivo+Black&family=Bodoni+Moda:opsz,wght@96,800&family=Courier+Prime:wght@700&family=Kosugi&family=Playfair+Display:wght@900&family=Special+Elite&display=swap" rel="stylesheet">
   <meta name="description" content="<%= metaDescription %>">
   <% if (theme.favicon) { %>
     <%- favicon_tag(theme.favicon) %>

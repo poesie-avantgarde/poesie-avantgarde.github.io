@@ -6,3 +6,8 @@ node_modules/
 public/
 .deploy*/
 _multiconfig.yml
+# ドライブの原稿から書き出すもの（正本は Google ドライブ。tools/drive-sync.mjs が作る）
+source/_posts/
+source/_data/home.json
+source/*/index.md
+

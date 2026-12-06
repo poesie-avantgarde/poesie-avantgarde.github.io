@@ -3,18 +3,18 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Broadsheet
-subtitle: Lorem ipsum dolor sit amet
-description: Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-keywords: demo, blog, hexo
-author: John Doe
-language: en
-timezone: ''
+title: レトリスムと戦後前衛研究会
+subtitle: Lettrisme et avant-gardes d'après-guerre
+description: イジドール・イズーのレトリスムを起点に、戦後フランスの前衛的な詩と芸術を研究する会の公式サイトです。
+keywords: レトリスム, イジドール・イズー, 戦後前衛, 前衛詩, lettrisme, Isidore Isou
+author: レトリスムと戦後前衛研究会
+language: ja
+timezone: 'Asia/Tokyo'
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: http://example.com
-permalink: :year/:month/:day/:title/
+url: https://poesie-avantgarde.github.io
+permalink: :year/:month/:title/
 permalink_defaults:
 pretty_urls:
   trailing_index: true # Set to false to remove trailing 'index.html' from permalinks

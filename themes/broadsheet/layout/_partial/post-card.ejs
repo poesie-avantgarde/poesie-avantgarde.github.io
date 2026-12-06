@@ -17,7 +17,7 @@ const cover = editorial_cover(post);
 
   <div class="flex flex-1 flex-col gap-4 p-5">
     <%- partial('_partial/article-meta', { post: post }) %>
-    <h3 class="font-serif text-[1.8rem] leading-tight">
+    <h3 class="font-serif text-[1.12rem] font-extrabold leading-[1.6]">
       <a href="<%= url_for(post.path) %>" class="transition-colors hover:text-blue-700"><%= post.title %></a>
     </h3>
     <p class="text-base leading-7 text-black/78">
@@ -26,8 +26,8 @@ const cover = editorial_cover(post);
     <div class="mt-auto pt-2">
       <a
         href="<%= url_for(post.path) %>"
-        class="inline-flex border border-black px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] hover:text-white hover:bg-black transition-colors"
-      >Read article</a>
+        class="inline-flex border border-black px-4 py-2 text-xs font-semibold tracking-[0.2em] hover:text-white hover:bg-black transition-colors"
+      >記事を読む</a>
     </div>
   </div>
 </article>

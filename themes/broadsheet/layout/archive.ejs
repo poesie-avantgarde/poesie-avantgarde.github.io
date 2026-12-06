@@ -1,28 +1,28 @@
 <%
 const archivePosts = page.posts ? page.posts.toArray() : [];
-let archiveTitle = 'Archive';
-let archiveIntro = 'Every article in chronological order.';
+let archiveTitle = 'アーカイブ';
+let archiveIntro = 'すべての記事を新しい順に並べています。';
 
 if (is_category()) {
   archiveTitle = page.category;
-  archiveIntro = 'Stories gathered under a single section.';
+  archiveIntro = (theme.category_intro && theme.category_intro[page.category]) || 'この分類の記事を新しい順に並べています。';
 } else if (is_tag()) {
   archiveTitle = `#${page.tag}`;
-  archiveIntro = 'Posts grouped by tag.';
+  archiveIntro = 'このタグの付いた記事です。';
 } else if (is_year()) {
-  archiveTitle = `${page.year}`;
-  archiveIntro = 'A yearly archive of published writing.';
+  archiveTitle = `${page.year}年`;
+  archiveIntro = 'この年の記事です。';
 } else if (is_month()) {
-  archiveTitle = `${page.year}/${page.month}`;
-  archiveIntro = 'A monthly archive of published writing.';
+  archiveTitle = `${page.year}年${page.month}月`;
+  archiveIntro = 'この月の記事です。';
 }
 %>
 
 <section class="mt-8 space-y-8">
   <div class="px-4 sm:px-6 lg:px-10 xl:px-12">
     <div class="p-6 sm:p-8">
-      <p class="text-[0.72rem] font-bold uppercase tracking-[0.15em]">Archive Desk</p>
-      <h1 class="mt-4 font-serif text-4xl md:text-6xl leading-[0.9]"><%= archiveTitle %></h1>
+      <p class="eyebrow">アーカイブ</p>
+      <h1 class="mt-5 font-serif text-[1.35rem] md:text-[1.6rem] font-extrabold leading-[1.5] tracking-[0.04em]"><%= archiveTitle %></h1>
       <p class="mt-4 max-w-3xl text-base leading-7 text-black/78 sm:text-lg">
         <%= archiveIntro %>
       </p>

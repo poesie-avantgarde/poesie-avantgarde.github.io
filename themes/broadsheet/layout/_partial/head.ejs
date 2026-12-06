@@ -28,6 +28,47 @@ const absoluteImage = pageImage
 
 <head>
   <meta charset="utf-8">
+  <% if (theme.gate) { %>
+  <!-- 簡易パスワード（_config.yml の gate）。公開するときは gate を消すだけでよい -->
+  <script>
+    (function () {
+      var H = '<%= theme.gate %>', K = 'site-gate', root = document.documentElement;
+      try { if (localStorage.getItem(K) === H) return; } catch (e) {}
+      root.classList.add('gate-locked');
+      var css = document.createElement('style');
+      css.textContent = 'html.gate-locked body>*:not(#site-gate){display:none!important}'
+        + '#site-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}'
+        + '#site-gate .box{width:min(22rem,100%);border:2px solid #000;background:var(--site-background,#efe9dc);padding:1.75rem 1.5rem;text-align:center}'
+        + '#site-gate p{margin:0 0 1rem;font-size:.95rem;line-height:1.8}'
+        + '#site-gate input{width:100%;border:0;border-bottom:1px solid #000;background:transparent;padding:.4rem .2rem;font-size:1rem;text-align:center;outline:none}'
+        + '#site-gate button{margin-top:1.1rem;border:2px solid #000;background:#000;color:#efe9dc;padding:.35rem 1.4rem;font-size:.9rem;letter-spacing:.1em;cursor:pointer}'
+        + '#site-gate .err{margin:.8rem 0 0;color:#c2402a;font-size:.85rem;min-height:1.2em}';
+      document.head.appendChild(css);
+      document.addEventListener('DOMContentLoaded', function () {
+        var f = document.createElement('form');
+        f.id = 'site-gate';
+        f.innerHTML = '<div class="box"><p>このサイトは準備中です。<br>パスワードを入れてください。</p>'
+          + '<input type="password" aria-label="パスワード" autocomplete="current-password" autofocus>'
+          + '<div><button type="submit">入る</button></div><p class="err" role="alert"></p></div>';
+        document.body.prepend(f);
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var v = f.querySelector('input').value;
+          crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (buf) {
+            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+            if (hex === H) {
+              try { localStorage.setItem(K, H); } catch (e) {}
+              root.classList.remove('gate-locked');
+              f.remove();
+            } else {
+              f.querySelector('.err').textContent = 'パスワードが違います。';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+  <% } %>
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <% if (config.meta_generator) { %>
@@ -38,7 +79,7 @@ const absoluteImage = pageImage
     <meta name="keywords" content="<%= keywords %>">
   <% } %>
   <meta name="author" content="<%= config.author || siteName %>">
-  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="<%= theme.gate ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' %>">
   <link rel="canonical" href="<%= canonicalUrl %>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

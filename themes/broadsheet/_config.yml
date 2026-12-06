@@ -9,6 +9,10 @@ menu:
 
 favicon: /favicon.svg
 
+# 簡易パスワード（公開前の目隠し）。パスワードの SHA-256 を入れる。
+# 一般公開するときは、この行を消すか空にする
+gate: f7903707863c6ee5e6d4fd75715042bf8e63a630edcc0ca9bd11875efa89e4bb
+
 # 題字（欧文）。一文字ずつ書体を変えて組む（書体は app.css の .masthead .f-*）。
 # 二つめの t は傾けて朱に、s は少し傾ける
 masthead: '<span class="f-abril">L</span><span class="f-elite">e</span><span class="f-archivo">t</span><span class="tilt f-abril">t</span><span class="f-courier">r</span><span class="f-bodoni">i</span><span class="tilt-2 f-slab">s</span><span class="f-elite">m</span><span class="f-playfair">e</span>'

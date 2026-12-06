@@ -27,7 +27,7 @@
     "hexo-server": "^3.0.0",
     "hexo-theme-landscape": "^1.0.0",
     "js-yaml": "^4.3.2",
-    "marked": "^15.0.12"
+    "marked": "^18.4.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.2.4",

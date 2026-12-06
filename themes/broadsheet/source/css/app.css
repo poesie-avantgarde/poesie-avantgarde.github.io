@@ -141,6 +141,11 @@
     border-bottom-color: var(--color-coral);
   }
 
+  /* ほかの項目に札が出ている間は、いまのページの下線を隠す */
+  .nav-bi-list:has(.nav-bi:hover, .nav-bi:focus-visible) .nav-bi[aria-current="page"] .en {
+    border-bottom-color: transparent;
+  }
+
   .nav-bi .ja {
     position: absolute;
     left: 50%;

@@ -23,12 +23,6 @@
     stack.replaceChildren(...cards);
   }
 
-  function shortestColumnIndex(heights) {
-    return heights.reduce(function (shortestIndex, height, index) {
-      return height < heights[shortestIndex] ? index : shortestIndex;
-    }, 0);
-  }
-
   function measureCards(cards, columnWidth) {
     const measurer = document.createElement('div');
 
@@ -68,7 +62,6 @@
       column.className = 'story-masonry-column';
       return column;
     });
-    const columnHeights = Array(columns).fill(0);
 
     stack.classList.add('is-balanced-masonry');
     stack.style.setProperty('--story-columns', columns);
@@ -80,20 +73,9 @@
     const assignments = Array.from({ length: columns }, function () {
       return [];
     });
-    const firstCard = measurements.shift();
-
-    if (firstCard) {
-      assignments[0].push(firstCard);
-      columnHeights[0] = firstCard.height;
-    }
-
-    measurements.sort(function (first, second) {
-      return second.height - first.height;
-    }).forEach(function (item) {
-      const targetIndex = shortestColumnIndex(columnHeights);
-
-      assignments[targetIndex].push(item);
-      columnHeights[targetIndex] += item.height;
+    // 新しい順を崩さないよう、左から右へ一つずつ交互に置く（高さで並べ替えない）
+    measurements.forEach(function (item, index) {
+      assignments[index % columns].push(item);
     });
 
     assignments.forEach(function (items, index) {

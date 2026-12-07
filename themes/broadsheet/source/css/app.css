@@ -1829,10 +1829,9 @@
 }
 
 /* ==========================================================================
-   動き：フィルムの継ぎ目と傷
+   動き：フィルムの傷
    レトリスムの映画（フィルムを直接刻む「シズリュール」）と、使い込まれたフィルムの映写にならう。
-   カーソルを載せた升目は黒く反転し、そのあいだだけ映写が始まる。
-   ・継ぎ目：溶かさずに、二コマだけ明滅して黒で止まる
+   カーソルを載せた升目は一度で黒く反転し（明滅させない）、そのあいだだけ映写が始まる。
    ・縦の傷：同じ場所に居つづけ、コマごとに 1px ほど左右へ揺れ、ときどき途切れる。濃さは長さの途中で変わる
    ・二本組の傷：ときどき現れて、ゆっくり横へ流れて消える
    ・深い傷とほこり：一コマだけ、毎回ちがう場所に出る
@@ -1845,13 +1844,6 @@
    黒帯の傷だけは勝手に動くものなので、その設定では止まる。
    ========================================================================== */
 @layer components {
-  /* 継ぎ目：黒 → 白 → 黒 */
-  @keyframes coupe {
-    0% { background-color: var(--color-ink); color: #fff; }
-    35% { background-color: #fff; color: var(--color-ink); }
-    70%, 100% { background-color: var(--color-ink); color: #fff; }
-  }
-
   /* ちらつき：映写の光のむら */
   @keyframes scintille {
     0% { background-color: var(--color-ink); }
@@ -2056,12 +2048,12 @@
     a.prochain:hover {
       background-color: var(--ink);
       color: #fff;
-      animation: coupe 0.2s steps(1), scintille 1.9s steps(1) 0.2s infinite !important;
+      animation: scintille 1.9s steps(1) infinite !important;
     }
 
     /* 行は升目のあいだの罫（行そのものの地）も、升目と同じ濃さで揺らす */
     a.row:hover {
-      animation: scintille 1.9s steps(1) 0.2s infinite !important;
+      animation: scintille 1.9s steps(1) infinite !important;
     }
 
     .nav:hover::before,

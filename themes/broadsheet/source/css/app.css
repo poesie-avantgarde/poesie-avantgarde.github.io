@@ -265,12 +265,10 @@
   .masthead .n8 { mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.5) 72%); }  /* 下が薄い */
   .masthead .n31 { mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.5) 34%, #000 58%); } /* 上が薄い */
 
-  /* 赤黒リボンのずれ：赤で打った「&」の下の端に、黒がわずかに乗る */
+  /* 赤黒リボンのずれ：赤で打った「&」の下に、黒がわずかににじむ。
+     （字の中を塗り分ける background-clip: text は、Chrome でときどき字ごと描かれなくなるので使わない） */
   .masthead .r .k {
-    background-image: linear-gradient(to bottom, var(--color-coral) 66%, var(--color-ink) 74%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    text-shadow: 0 0.035em 0 rgb(13 13 13 / 0.28);
   }
 
   .deck-ja {
@@ -2092,6 +2090,147 @@
     color: #fff;
     outline: none;
   }
+}
+
+/* ==========================================================================
+   細部の手当て：揃え方を一つにしない
+   それまでは、どの升目でも文字が左上の同じ位置から始まり、和文の行末は不揃いで、
+   語の途中でも折り返していた。揃え方に役割を持たせ、タイプ原稿と和文組版の作法に寄せる。
+   ・和文の本文：両端揃え、段落の頭は一字下げ、行頭の括弧は二分に詰め、和欧のあいだを少し空ける
+   ・見出しや短い行：語の途中で折り返さない。見出しは行の長さを釣り合わせる
+   ・番号と項目：タブで送ったように、番号のうしろの位置で項目の頭を揃える（ぶら下げ）
+   ・台帳の一行：番号・日付・題・名前を、同じ行に打ったように一本の基線に乗せる
+   ・名簿と発表者：名前を左の欄に置き、説明はタブ位置から打つ
+   ・本文の欄は升目の中ほどに置く（左の罫に寄せない）
+   ========================================================================== */
+@layer components {
+  /* 和欧のあいだを少し空け、二行目からの行頭の括弧は二分に詰める（短い説明文や見出しでも） */
+  .sheet {
+    text-autospace: normal;
+    text-spacing-trim: space-first;
+  }
+
+  /* 見出しや短い行は、語の途中で折り返さない */
+  .sheet :is(h1, h2, h3, .titre, .p-titre, .kick, .rail-desc, .fiche dd, .suite-cell .t, .qui, .quoi, .pied-nom + p) {
+    word-break: auto-phrase;
+  }
+
+  /* 台帳の要約は短い本文として両端で揃える */
+  .row .t p {
+    text-align: justify;
+    text-justify: inter-character;
+  }
+
+  /* 大見出しだけは行の長さを釣り合わせる。細い升目の題は、釣り合わせると語の切れ目が不自然になる */
+  .titre {
+    text-wrap: balance;
+  }
+
+  /* 和文の本文：両端揃え、一字下げ、行頭の括弧を詰める */
+  .intro p,
+  .corps .article-body > p,
+  .corps .article-body blockquote p {
+    text-align: justify;
+    text-justify: inter-character;
+    text-spacing-trim: space-first;
+    text-indent: 1em;
+  }
+
+  /* 紹介文は字間を 0.03em 開けているので、字下げも一字ぶんに合わせる */
+  .intro p {
+    text-indent: 1.03em;
+  }
+
+  .corps .lead {
+    text-align: justify;
+    text-justify: inter-character;
+    text-spacing-trim: space-first;
+  }
+
+  /* 本文の欄は、升目の中ほどに置く */
+  .corps > * {
+    margin-inline: auto;
+  }
+
+  /* 目次：番号のうしろにタブを送り、仏語と日本語の頭を揃える */
+  .nav {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.55rem;
+    row-gap: 0.1rem;
+    align-items: baseline;
+    align-content: start;
+  }
+
+  .nav > .note { grid-column: 1; grid-row: 1; }
+  .nav > .fr { grid-column: 2; grid-row: 1; }
+  .nav > .ja { grid-column: 2; grid-row: 2; }
+
+  /* 名簿と発表者：名前の欄と、説明の欄 */
+  .corps .exposes li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    column-gap: 1.3rem;
+    align-items: baseline;
+  }
+
+  .corps .exposes .qui small {
+    display: block;
+    margin: 0.15rem 0 0;
+  }
+
+  .corps .exposes .quoi {
+    margin-top: 0;
+  }
+}
+
+/* 章の見出し：升目に余裕のある幅では、§ 番号のうしろで見出しの頭を揃える */
+@media (min-width: 1001px) {
+  .lbl:has(> h2) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.55rem;
+    row-gap: 0.1rem;
+    align-items: baseline;
+    align-content: start;
+  }
+
+  .lbl:has(> h2) > .note:first-child { grid-column: 1; grid-row: 1; }
+  .lbl:has(> h2) > h2 { grid-column: 2; grid-row: 1; }
+  .lbl:has(> h2) > h2 + .note { grid-column: 2; grid-row: 2; }
+}
+
+/* 台帳の一行を一本の基線に乗せる。升目は罫まで伸ばしたまま、上の余白で字の位置を合わせる
+   （値はブラウザで基線の位置を測って決めた。番号印の数字と日付・見出し語・名前がそろう） */
+@media (min-width: 761px) {
+  .seance > .n { padding-top: 0.8125rem; }
+  .seance > .d { padding-top: 1.125rem; }
+  .seance > .t { padding-top: 1.09rem; }
+  .seance > .w { padding-top: 0.9rem; }
+
+  /* お知らせと記事の行：日付を題の基線に合わせる */
+  .annonce > .d,
+  .entree > .d { padding-top: 1.2rem; }
+  .annonce > .t,
+  .entree > .t { padding-top: 0.825rem; }
+  .entree > .cat { padding-top: 1.14rem; }
+}
+
+/* 目次の仏語は一語なので折り返さない */
+.nav > .fr { white-space: nowrap; }
+
+/* タブレット：番号印の数字が小さくなるぶん、基線を合わせ直す。
+   目次の升目が細くなるので、左右の余白とタブの幅を詰めて、仏語と日本語を一行に収める */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .seance > .n { padding-top: 0.9rem; }
+  .sheet .nav { padding-inline: 0.7rem 0.6rem; column-gap: 0.45rem; }
+  .sheet .nav > .ja { letter-spacing: 0.1em; }
+}
+
+/* スマートフォン：名簿は名前の下に説明を続ける */
+@media (max-width: 760px) {
+  .corps .exposes li { display: block; }
+  .corps .exposes .qui small { display: inline; margin: 0 0 0 0.5em; }
+  .corps .exposes .quoi { margin-top: 0.15rem; }
 }
 
 /* タブレット：本文の余白を詰める */

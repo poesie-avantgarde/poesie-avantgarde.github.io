@@ -29,11 +29,13 @@ const absoluteImage = pageImage
 <head>
   <meta charset="utf-8">
   <% if (theme.gate) { %>
-  <!-- 簡易パスワード（_config.yml の gate）。公開するときは gate を消すだけでよい -->
+  <!-- 簡易パスワード（_config.yml の gate）。公開するときは gate を消すだけでよい。
+       通ったことはそのタブを開いているあいだだけ覚える（sessionStorage）。
+       サイトを開き直すたびに尋ね、同じタブでページを移るあいだは尋ねない -->
   <script>
     (function () {
       var H = '<%= theme.gate %>', K = 'site-gate', root = document.documentElement;
-      try { if (localStorage.getItem(K) === H) return; } catch (e) {}
+      try { if (sessionStorage.getItem(K) === H) return; } catch (e) {}
       root.classList.add('gate-locked');
       var css = document.createElement('style');
       css.textContent = 'html.gate-locked body>*:not(#site-gate){display:none!important}'
@@ -57,7 +59,7 @@ const absoluteImage = pageImage
           crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (buf) {
             var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
             if (hex === H) {
-              try { localStorage.setItem(K, H); } catch (e) {}
+              try { sessionStorage.setItem(K, H); } catch (e) {}
               root.classList.remove('gate-locked');
               f.remove();
             } else {

@@ -1136,8 +1136,10 @@
     --mono: var(--font-type);
     --pad-x: 1.1rem;
     --pad-y: 1rem;
-    width: min(100% - 2rem, 76rem);
-    margin: 1.25rem auto 3.5rem;
+    /* 紙面の左右に余白を取る。画面が広いほど余白も広げ（片側 1rem から 8rem まで）、紙面は 72rem まで */
+    --side: clamp(1rem, 9vw - 3rem, 8rem);
+    width: min(100% - 2 * var(--side), 72rem);
+    margin: clamp(1.25rem, 2.5vw, 2.5rem) auto 3.5rem;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 1px;
@@ -2111,8 +2113,8 @@
 @media (max-width: 760px) {
   .sheet {
     --pad-x: 0.95rem;
-    width: min(100% - 1.5rem, 76rem);
-    margin-top: 0.75rem;
+    width: min(100% - 2rem, 76rem);
+    margin-top: 1rem;
   }
 
   .sheet .s12, .sheet .s10, .sheet .s9, .sheet .s7, .sheet .s6,

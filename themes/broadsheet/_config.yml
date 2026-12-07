@@ -1,11 +1,11 @@
 # メニュー：英語を表示し、ホバー／フォーカスで日本語に切り替わる
 menu:
-  - { en: Home, ja: トップ, url: / }
-  - { en: About, ja: 研究会, url: /about/ }
-  - { en: Meetings, ja: 開催記録, url: /categories/研究会/ }
-  - { en: Members, ja: メンバー, url: /members/ }
-  - { en: Works, ja: 刊行物, url: /travaux/ }
-  - { en: Archive, ja: アーカイブ, url: /archives/ }
+  - { en: Home, fr: accueil, ja: トップ, url: / }
+  - { en: About, fr: à propos, ja: 研究会, url: /about/ }
+  - { en: Meetings, fr: séances, ja: 開催記録, url: /categories/研究会/ }
+  - { en: Members, fr: membres, ja: メンバー, url: /members/ }
+  - { en: Works, fr: travaux, ja: 刊行物, url: /travaux/ }
+  - { en: Archive, fr: archives, ja: アーカイブ, url: /archives/ }
 
 favicon: /favicon.svg
 
@@ -13,9 +13,9 @@ favicon: /favicon.svg
 # 一般公開するときは、この行を消すか空にする
 gate: f7903707863c6ee5e6d4fd75715042bf8e63a630edcc0ca9bd11875efa89e4bb
 
-# 題字（欧文）。一文字ずつ書体を変えて組む（書体は app.css の .masthead .f-*）。
-# 二つめの t は傾けて朱に、s は少し傾ける
-masthead: '<span class="f-abril">L</span><span class="f-elite">e</span><span class="f-archivo">t</span><span class="tilt f-abril">t</span><span class="f-courier">r</span><span class="f-bodoni">i</span><span class="tilt-2 f-slab">s</span><span class="f-elite">m</span><span class="f-playfair">e</span>'
+# 題字（欧文）。タイプ原稿の活字で二行に打つ（組み方は app.css の .masthead）。
+# 名詞だけ大文字、「&」だけ赤。アポストロフィはタイプライターにあるまっすぐな形（&#39;）を使う
+masthead: '<span class="l">LETTRISME <span class="r">&amp;</span> AVANT-GARDES</span><span class="l in">d&#39;après-GUERRE</span>'
 deck_fr: "lettrisme & avant-gardes d'après-guerre"
 
 brand_title: レトリスムと戦後前衛研究会

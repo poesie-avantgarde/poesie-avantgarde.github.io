@@ -2,9 +2,10 @@
 <html lang="<%= Array.isArray(config.language) ? config.language[0] : (config.language || 'en') %>">
 <%- partial('_partial/head') %>
 <body class="text-black antialiased">
-  <div class="site-shell min-h-screen">
+  <%# 案A2：ページ全体を一枚の格子に組む。ヘッダー・本文・フッターはそれぞれ subgrid で同じ十二列に乗る %>
+  <div class="sheet">
     <%- partial('_partial/header') %>
-    <main class="site-frame pb-20">
+    <main class="sheet-band">
       <%- body %>
     </main>
     <%- partial('_partial/footer', null, { cache: !config.relative_link }) %>

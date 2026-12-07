@@ -5,24 +5,26 @@
 @source "../../layout/**/*.ejs";
 
 @theme {
-  --font-sans: "Kosugi", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  /* 和文はにじみのある明朝（活版や和文タイプの刷り上がりに近い）。太字は 800 だけを読み込む */
+  --font-sans: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
   --font-serif: var(--font-sans);
-  --font-didone: "Abril Fatface", "Bodoni MT", Didot, serif;
-  --font-type: "Special Elite", "Courier New", monospace;
-  --color-paper: #f6f1e5;
-  --color-ink: #17130f;
-  --color-coral: #e9564a;
-  --color-vermilion: #c4452f;
-  --color-indigo: #2d4a6b;
-  /* テーマ中の hover:text-blue-700 を朱に置き換える */
-  --color-blue-700: #b93225;
+  /* 欧文は一台のタイプライターで打つ。欧文の活字にない字（和文や矢印）は明朝で補う */
+  --font-type: "Special Elite", "Shippori Mincho B1", "Courier New", monospace;
+  /* 色は白・黒・赤の三つ（フィルムと活字の色）。黄ばんだ紙色や藍は使わない */
+  --color-paper: #f9f8f4;
+  --color-ink: #0d0d0d;
+  --color-coral: #e0301e;
+  --color-vermilion: #c9281a;
+  --color-indigo: var(--color-ink);
+  /* テーマ中の hover:text-blue-700 を赤に置き換える */
+  --color-blue-700: #c9281a;
 }
 
 @layer base {
   :root {
     color-scheme: light;
-    --site-background: #efe9dc;
-    --site-width: 56rem;
+    --site-background: #ffffff;
+    --site-width: 62rem;
   }
 
   html {
@@ -31,11 +33,10 @@
 
   body {
     background-color: var(--site-background);
-    /* 紙のざらつき（ごく薄く） */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "palt";
+    /* 和文タイプのように、字幅は詰めずにそろえる */
+    font-feature-settings: normal;
     line-break: strict;
     overflow-x: hidden;
   }
@@ -48,9 +49,9 @@
     background: var(--site-background);
   }
 
-  /* 紙面の幅。広い画面では左右に余白を取って中央に寄せる（狭い画面では左右 1.5vw） */
+  /* 紙面の幅。広い画面では左右に余白を取って中央に寄せる（狭い画面でも左右に 1.25rem 残す） */
   .site-frame {
-    width: min(100% - 3vw, var(--site-width));
+    width: min(100% - 2.5rem, var(--site-width));
     margin-inline: auto;
   }
 
@@ -100,26 +101,33 @@
     margin-top: 1.1rem;
   }
 
-  /* ---- ダダの名残り：色と傾きだけ ---- */
+  /* ---- 札・メニュー・題字（傾けず、まっすぐ組む） ---- */
 
   /* 小見出しラベル（「開催記録」「お知らせ」など） */
+  /* ショパン『Poésie sonore internationale』（1979）の章扉にならい、太い黒罫のあとに見出しを置く */
   .eyebrow {
-    display: inline-block;
-    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65em;
+    font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.18em;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    padding: 0.1rem 0.6rem 0.12rem;
-    transform: rotate(-2deg);
+    line-height: 1.4;
   }
 
-  /* 札は墨・朱・藍の三色 */
-  .eyebrow.is-coral { background: var(--color-vermilion); color: var(--color-paper); }
-  .eyebrow.is-cyan { background: var(--color-indigo); color: var(--color-paper); }
-  .eyebrow.is-flat { transform: none; }
+  .eyebrow::before {
+    content: "";
+    flex: none;
+    width: 2.6rem;
+    height: 0.6em;
+    background: currentColor;
+  }
 
-  /* メニュー：英語で組み、ホバー／フォーカスで日本語の札が傾いて重なる */
+  /* 罫は黒・赤・白抜きの三つ */
+  .eyebrow.is-coral::before { background: var(--color-vermilion); }
+  .eyebrow.is-cyan::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+  /* メニュー：英語で組み、ホバー／フォーカスで日本語の札が重なる */
   .nav-bi {
     position: relative;
     display: inline-block;
@@ -156,8 +164,8 @@
     color: var(--color-paper);
     opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, -50%) rotate(0deg);
-    transition: opacity 120ms ease, transform 160ms ease;
+    transform: translate(-50%, -50%);
+    transition: opacity 120ms ease;
   }
 
   .nav-bi:nth-child(odd) .ja { background: var(--color-blue-700); }
@@ -170,12 +178,6 @@
   .nav-bi:hover .ja,
   .nav-bi:focus-visible .ja {
     opacity: 1;
-    transform: translate(-50%, -50%) rotate(-4deg);
-  }
-
-  .nav-bi:nth-child(even):hover .ja,
-  .nav-bi:nth-child(even):focus-visible .ja {
-    transform: translate(-50%, -50%) rotate(3deg);
   }
 
   .nav-bi:focus-visible {
@@ -194,31 +196,82 @@
     scrollbar-color: currentColor transparent;
   }
 
-  /* 題字（欧文）：活字を寄せ集めて組み、一文字だけ傾いて朱になる */
+  /* 題字（欧文）：タイプ原稿の活字で二行に打つ。名詞だけ大文字にし、
+     二行目は AVANT-GARDES の頭に揃える。「&」だけ赤いリボンで打つ */
   .masthead {
-    font-family: var(--font-didone);
+    display: inline-block;
+    font-family: var(--font-type);
+    line-height: 1.34;
     letter-spacing: 0.01em;
+    white-space: nowrap;
   }
 
-  .masthead .tilt {
-    display: inline-block;
+  .masthead .l {
+    display: block;
+  }
+
+  .masthead .in {
+    padding-left: 12ch;
+  }
+
+  .masthead .r {
     color: var(--color-coral);
-    transform: rotate(-9deg) translateY(0.04em);
   }
 
-  .masthead .tilt-2 {
+  /* 一打ずつの歪み：実機のタイプライターにならう（字は helpers.js の frappe が一打ずつに分ける）。
+     ・活字の癖：同じ字はいつも同じだけずれ、同じだけ傾く（.k-xx、xx は文字コード）
+     ・インクのむら：強く打った字、かすれた字、二度打ち、上や下だけ薄い字（.nN、N は何打めか）
+     ずれは 0.05em（題字で 1px ほど）まで、傾きは 1.3 度までに抑え、字送りは動かさない */
+  .masthead .k {
     display: inline-block;
-    transform: rotate(6deg) translateY(-0.03em);
+    transform: translate(var(--x, 0em), var(--y, 0em)) rotate(var(--r, 0deg));
   }
 
-  /* 題字の活字：一文字ずつ違う書体で組む */
-  .masthead .f-abril { font-family: "Abril Fatface", serif; }
-  .masthead .f-elite { font-family: "Special Elite", monospace; }
-  .masthead .f-archivo { font-family: "Archivo Black", sans-serif; }
-  .masthead .f-courier { font-family: "Courier Prime", monospace; font-weight: 700; }
-  .masthead .f-bodoni { font-family: "Bodoni Moda", serif; font-weight: 800; }
-  .masthead .f-slab { font-family: "Alfa Slab One", serif; }
-  .masthead .f-playfair { font-family: "Playfair Display", serif; font-weight: 900; }
+  /* 活字の癖 */
+  .masthead .k-4c { --x: 0.015em; }                                   /* L */
+  .masthead .k-45 { --y: -0.04em; }                                   /* E：いつも少し高い */
+  .masthead .k-54 { --x: -0.01em; --r: -1.3deg; }                     /* T：左へ傾く */
+  .masthead .k-52 { --y: 0.03em; --r: 0.7deg; }                       /* R：少し低い */
+  .masthead .k-49 { --x: 0.035em; }                                   /* I：右へ寄る */
+  .masthead .k-53 { --y: 0.025em; }                                   /* S */
+  .masthead .k-4d { --r: 0.9deg; }                                    /* M */
+  .masthead .k-41 { --y: 0.015em; --r: -0.5deg; }                     /* A */
+  .masthead .k-56 { --x: -0.02em; }                                   /* V */
+  .masthead .k-4e { --y: -0.015em; --r: 0.4deg; }                     /* N */
+  .masthead .k-47 { --y: -0.02em; text-shadow: 0 0 0.03em currentColor; } /* G：活字が汚れて太る */
+  .masthead .k-44 { --y: 0.03em; --r: -0.6deg; }                      /* D */
+  .masthead .k-55 { --y: 0.02em; }                                    /* U */
+  .masthead .k-2d { --y: -0.05em; }                                   /* - ：高い */
+  .masthead .k-27 { --x: 0.03em; --y: -0.03em; }                      /* ' */
+  .masthead .k-26 { --y: 0.02em; --r: -1deg; }                        /* & */
+  .masthead .k-64 { --x: -0.025em; --y: 0.015em; }                    /* d */
+  .masthead .k-61 { --y: -0.035em; }                                  /* a：高い */
+  .masthead .k-70 { --r: 1deg; }                                      /* p */
+  .masthead .k-72 { --y: 0.025em; }                                   /* r */
+  .masthead .k-e8 { --y: -0.01em; }                                   /* è */
+  .masthead .k-73 { --r: -0.8deg; }                                   /* s */
+
+  /* インクのむら（何打めか） */
+  .masthead .n0,
+  .masthead .n19,
+  .masthead .n24,
+  .masthead .n35 { text-shadow: 0 0 0.035em currentColor; }           /* 強く打った字 */
+  .masthead .n3 { opacity: 0.8; }                                     /* かすれた字 */
+  .masthead .n15 { opacity: 0.74; }
+  .masthead .n17 { opacity: 0.86; }
+  .masthead .n27 { opacity: 0.82; }
+  .masthead .n34 { opacity: 0.84; }
+  .masthead .n13 { text-shadow: -0.04em 0.005em 0 rgb(13 13 13 / 0.3); } /* 二度打ちの影 */
+  .masthead .n8 { mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.5) 72%); }  /* 下が薄い */
+  .masthead .n31 { mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.5) 34%, #000 58%); } /* 上が薄い */
+
+  /* 赤黒リボンのずれ：赤で打った「&」の下の端に、黒がわずかに乗る */
+  .masthead .r .k {
+    background-image: linear-gradient(to bottom, var(--color-coral) 66%, var(--color-ink) 74%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
   .deck-ja {
     font-family: var(--font-serif);
@@ -232,14 +285,12 @@
     color: var(--color-blue-700);
   }
 
-  /* 太罫：わずかに傾けて貼る */
+  /* 太罫 */
   .rule-tilt {
     display: block;
     height: 4px;
     width: 3.2rem;
     background: var(--color-coral);
-    transform: rotate(-4deg);
-    transform-origin: left;
   }
 
   /* 開催情報パネル */
@@ -247,7 +298,7 @@
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: rgb(246 241 229 / 0.7);
+    color: rgb(249 248 244 / 0.7);
   }
 
   .seance-panel dd + dt {
@@ -283,7 +334,7 @@
 
   .exposes .qui small {
     font-weight: 400;
-    color: rgb(23 19 15 / 0.65);
+    color: rgb(13 13 13 / 0.65);
     margin-left: 0.5em;
   }
 
@@ -324,7 +375,7 @@
     font-family: var(--font-type);
     font-size: 0.74rem;
     letter-spacing: 0.14em;
-    color: rgb(23 19 15 / 0.65);
+    color: rgb(13 13 13 / 0.65);
   }
 
   .membres p {
@@ -343,12 +394,12 @@
     padding-right: 1.5rem;
     font-weight: 700;
     vertical-align: top;
-    color: rgb(23 19 15 / 0.7);
+    color: rgb(13 13 13 / 0.7);
   }
 
   .article-body table.fiche tr + tr th,
   .article-body table.fiche tr + tr td {
-    border-top: 1px solid rgb(23 19 15 / 0.2);
+    border-top: 1px solid rgb(13 13 13 / 0.2);
   }
 
   .article-columns {
@@ -376,16 +427,6 @@
     margin-top: 1rem;
   }
 
-  .article-section-intro > p:first-of-type:first-letter {
-    float: left;
-    font-family: var(--font-serif);
-    font-size: 3.4rem;
-    line-height: 1;
-    padding-top: 0.2rem;
-    padding-right: 0.4rem;
-    font-weight: 800;
-    color: var(--color-blue-700);
-  }
 
   .article-body h2,
   .article-body h3,
@@ -399,20 +440,21 @@
     margin-top: 2.2rem;
   }
 
+  /* 節見出しのあとに、右へ開いた細い枠を伸ばす（同書の節見出しにならう） */
   .article-body h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     font-size: 1.15rem;
-    padding-bottom: 0.35rem;
-    border-bottom: 2px solid var(--color-ink);
   }
 
-  .article-body h2::before {
+  .article-body h2::after {
     content: "";
-    display: inline-block;
-    width: 0.6em;
-    height: 0.6em;
-    margin-right: 0.55em;
-    background: var(--color-coral);
-    transform: rotate(-12deg) translateY(-0.06em);
+    flex: 1;
+    min-width: 2.5rem;
+    height: 0.8em;
+    border: 1px solid currentColor;
+    border-right: 0;
   }
 
   .article-body h3,
@@ -443,7 +485,7 @@
     padding-left: 1.1rem;
     font-size: 1.05rem;
     line-height: 1.9;
-    color: rgb(23 19 15 / 0.85);
+    color: rgb(13 13 13 / 0.85);
   }
 
   .article-body a {
@@ -1071,5 +1113,1099 @@
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
+}
+
+/* ==========================================================================
+   格子＋タイプ原稿（B3 改）
+   ページ全体を一枚の十二列の格子に組む。黒地に 1px の隙間を空けて白い升目を
+   置き、隙間をそのまま罫に見せる。見立ては「罫紙にタイプライターで打ち込んだ書類」。
+   ・欧文は一台のタイプライターで打つ：書体は一つ、大きさも題字以外は一つ
+   ・強調はタイプライターでできる方法だけ：大文字、下線、赤いリボン
+   ・回数の大きな数字は番号印（ナンバリング）で捺した数字。次回だけ赤いインク
+   ・色は白・黒・赤の三つ。黒い地は、罫紙に刷ってある欄名の帯（次回）だけ
+   罫は二種類：升目を仕切る 1px と、ヘッダーや足もとを分ける 5px の黒帯。
+   ========================================================================== */
+@layer components {
+  .sheet {
+    --ink: var(--color-ink);
+    --red: var(--color-coral);
+    /* インクは黒と赤だけ。灰色の文字は使わない */
+    --mute: var(--color-ink);
+    --mono: var(--font-type);
+    --pad-x: 1.1rem;
+    --pad-y: 1rem;
+    width: min(100% - 2rem, 76rem);
+    margin: 1.25rem auto 3.5rem;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
+  /* ヘッダー・本文・フッターの帯。subgrid で同じ十二列に乗せる */
+  .sheet-band,
+  .nav-row,
+  .suite {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 1px;
+  }
+
+  .cell,
+  .row > * {
+    min-width: 0;
+    background: #fff;
+    padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 0.15rem);
+  }
+
+  .s12 { grid-column: span 12; }
+  .s10 { grid-column: span 10; }
+  .s9 { grid-column: span 9; }
+  .s7 { grid-column: span 7; }
+  .s6 { grid-column: span 6; }
+  .s5 { grid-column: span 5; }
+  .s4 { grid-column: span 4; }
+  .s3 { grid-column: span 3; }
+  .s2 { grid-column: span 2; }
+
+  .sheet h2,
+  .sheet h3,
+  .sheet p {
+    text-wrap: pretty;
+  }
+
+  /* タイプライターで打った欧文はすべて同じ型：同じ書体、同じ大きさ、小文字 */
+  .note {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: inherit;
+  }
+
+  /* ---- ヘッダー ---- */
+
+  /* 刷り口の注記と検索 */
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  /* 検索は書類の記入欄：欄名のあとに下線の空欄を置く */
+  .site-search {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: min(19rem, 50%);
+  }
+
+  .site-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    outline: none;
+    box-shadow: none;
+  }
+
+  .site-search input:focus {
+    border-bottom-color: var(--red);
+    box-shadow: none;
+  }
+
+  .site-search input::placeholder {
+    color: #8a8a8a;
+  }
+
+  .site-search-results {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    z-index: 50;
+    width: min(20rem, 86vw);
+    background: #fff;
+    border: 1px solid var(--ink);
+  }
+
+  .site-search-results a {
+    display: block;
+    padding: 0.6rem 0.8rem 0.7rem;
+  }
+
+  .site-search-results a + a {
+    border-top: 1px solid var(--ink);
+  }
+
+  .site-search-results a:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .site-search-results .t {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .site-search-results .s {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    opacity: 0.7;
+  }
+
+  .site-search-results .vide {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.78rem;
+  }
+
+  /* 題字と会名 */
+  .logo {
+    display: flex;
+    align-items: center;
+    padding-top: 1.4rem;
+    padding-bottom: 1.5rem;
+  }
+
+  /* 題字は全ページ同じ大きさ。ほかの欧文より一段だけ大きい */
+  .logo .masthead {
+    font-size: clamp(1rem, 2.75vw, 1.38rem);
+  }
+
+  .nom {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .nom .ja {
+    writing-mode: vertical-rl;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    line-height: 1.75;
+  }
+
+
+  /* 目次：番号・仏語・日本語の三段 */
+  .nav {
+    grid-column: span 2;
+    display: grid;
+    gap: 0.1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .nav .fr {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    line-height: 1.45;
+  }
+
+  .nav .ja {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+  }
+
+  /* いまいるページ：赤いリボンで打ち、下線を引く */
+  .nav[aria-current] .note,
+  .nav[aria-current] .fr {
+    color: var(--red);
+  }
+
+  .nav[aria-current] .fr {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  .nav:focus-visible {
+    outline: none;
+  }
+
+  /* 黒帯：ヘッダーと本文、本文と足もとの区切り */
+  .trait {
+    grid-column: 1 / -1;
+    height: 5px;
+    background: var(--ink);
+  }
+
+  /* ---- 本文の部品 ---- */
+
+  /* 章の見出し：左の二列に番号・日本語・仏語を縦に積む */
+  .lbl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-right: 0.6rem;
+  }
+
+  .lbl h2 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  /* 番号印で捺した大きな数字（回数・件数） */
+  .numero {
+    display: block;
+    margin: 0.6rem 0 0.5rem -0.04em;
+    font-family: var(--font-type);
+    font-size: 4.4rem;
+    line-height: 0.8;
+  }
+
+  .intro {
+    padding-right: 2.4rem;
+  }
+
+  /* 和文は和文タイプのように字間をそろえ、行間を広く取る。行末はそろえない */
+  .intro p {
+    font-size: 1rem;
+    line-height: 2.05;
+    letter-spacing: 0.03em;
+  }
+
+  .intro p + p {
+    margin-top: 0.85rem;
+  }
+
+  .lien {
+    display: inline-block;
+    margin-top: 1.1rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid currentColor;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+  }
+
+  .lien:hover {
+    color: var(--red);
+  }
+
+  /* 次回：欄名の帯だけ黒（罫紙に刷ってある欄名）。回数は赤い番号印 */
+  .cell.prochain {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 1rem;
+  }
+
+  .prochain > * {
+    margin-inline: var(--pad-x);
+  }
+
+  .prochain .bande {
+    margin: 0 0 0.5rem;
+    padding: 0.35rem var(--pad-x) 0.3rem;
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .prochain .big {
+    margin-top: 0.5rem;
+    margin-bottom: 0.7rem;
+    font-family: var(--font-type);
+    font-size: 3.7rem;
+    line-height: 0.9;
+    color: var(--red);
+  }
+
+  .prochain .p-titre {
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
+  .prochain .p-date {
+    margin-top: 0.2rem;
+  }
+
+  .prochain:hover .p-titre {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* 台帳：一行ごとに升目を subgrid で揃える（マチューナスの図表のように） */
+  .row {
+    grid-column: span 10;
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 1px;
+  }
+
+  .row .c1 { grid-column: span 1; }
+  .row .c2 { grid-column: span 2; }
+  .row .c5 { grid-column: span 5; }
+  .row .c6 { grid-column: span 6; }
+  .row .c8 { grid-column: span 8; }
+  .row .c10 { grid-column: span 10; }
+
+  .thead > * {
+    padding-top: 0.3rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .row .n {
+    padding-top: 1.05rem;
+    padding-left: 0.7rem;
+    padding-right: 0.3rem;
+    font-family: var(--font-type);
+    font-size: 1.75rem;
+    line-height: 0.9;
+  }
+
+  .row .d {
+    padding-top: 1rem;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+  }
+
+  .row .kick {
+    display: block;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+  }
+
+  .row h3 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  .row .kick + h3 {
+    margin-top: 0.1rem;
+  }
+
+  .row .t p {
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .row .w .nm {
+    display: block;
+  }
+
+  .row .w {
+    padding-top: 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1.75;
+  }
+
+  .row .cat {
+    padding-top: 1.05rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+  }
+
+  .annonce h3,
+  .entree h3 {
+    font-size: 0.96rem;
+  }
+
+  .lien-row > * {
+    padding-top: 0.7rem;
+    padding-bottom: 0.75rem;
+    text-align: right;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* 行にカーソルを載せると黒く反転する（下の「動き」を参照）。回数だけは赤い番号印のまま残す */
+  a.seance:hover .n,
+  a.seance:focus-visible .n {
+    color: var(--red);
+  }
+
+  a.row:focus-visible {
+    outline: none;
+  }
+
+  /* ページ送り */
+  .pager .pagination-shell {
+    padding-top: 0.6rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .pagination-shell .pagination {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* ---- 記事・固定ページ ---- */
+
+  .rail-in {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rail-desc {
+    margin-top: 0.9rem;
+    font-size: 0.84rem;
+    line-height: 1.85;
+  }
+
+  /* 開催情報：細罫で区切った項目表 */
+  .fiche {
+    margin-top: 0.6rem;
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  .fiche dt {
+    margin-top: 0.8rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--ink);
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+  }
+
+  .fiche dd {
+    margin-top: 0.1rem;
+    font-weight: 700;
+  }
+
+  .fiche a:hover {
+    color: var(--red);
+  }
+
+  .corps {
+    padding: 1.6rem 2.4rem 3rem 2rem;
+  }
+
+  /* 本文は左の欄に寄せて組む（旧テーマの中央寄せを打ち消す） */
+  .corps > * {
+    max-width: 42rem;
+    margin-inline: 0;
+  }
+
+  .corps > .kick {
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+  }
+
+  .titre {
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+  }
+
+  .corps .kick + .titre {
+    margin-top: 0.5rem;
+  }
+
+  .lead {
+    margin-top: 1rem;
+    font-size: 0.98rem;
+    line-height: 1.95;
+    letter-spacing: 0.02em;
+  }
+
+  .corps .article-body {
+    margin-top: 2.2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .corps .titre + .article-body {
+    margin-top: 1.6rem;
+  }
+
+  .tete {
+    padding-top: 1.4rem;
+    padding-bottom: 1.4rem;
+  }
+
+  .tete .lead {
+    max-width: 42rem;
+  }
+
+  /* 本文の小見出し：細罫の下に、字間を開けて置く */
+  .corps .article-body h2 {
+    display: block;
+    margin-top: 2.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.22em;
+  }
+
+  .corps .article-body h2::after {
+    content: none;
+  }
+
+  .corps .article-body h2:first-child {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* 発表者・メンバー：左の色罫をやめ、細罫で区切った表にする */
+  .corps .exposes li {
+    margin-top: 0 !important;
+    padding: 0.75rem 0 0.85rem;
+    border-left: 0;
+    border-top: 1px solid rgb(13 13 13 / 0.25);
+  }
+
+  .corps .exposes li:last-child {
+    border-bottom: 1px solid rgb(13 13 13 / 0.25);
+  }
+
+  .corps .exposes .qui {
+    font-size: 0.92rem;
+  }
+
+  .corps .exposes .qui small {
+    font-family: var(--mono);
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  .corps .exposes .quoi {
+    margin-top: 0.15rem;
+    font-size: 1rem;
+  }
+
+  .corps .membres li {
+    border-top: 1px solid var(--ink);
+  }
+
+  .corps .membres .romaji {
+    font-family: var(--mono);
+  }
+
+  .corps .article-body blockquote {
+    border-left: 1px solid var(--ink);
+  }
+
+  .colophon {
+    margin-top: 3rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--ink);
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    row-gap: 0.5rem;
+    column-gap: 1rem;
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  .colophon dt {
+    padding-top: 0.1rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+  }
+
+  .colophon .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+  }
+
+  .colophon a:hover {
+    color: var(--red);
+  }
+
+  /* 前後の記事 */
+  .suite-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.8rem;
+    padding-bottom: 0.95rem;
+  }
+
+  .suite-cell.is-right {
+    text-align: right;
+  }
+
+  .suite-cell .t {
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  /* ---- 足もと ---- */
+  .cell.pied {
+    padding-top: 1rem;
+    padding-bottom: 1.2rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+  }
+
+  /* 足もとの題字は小さく打つ。升目が細いので、二行目の字下げも浅くする */
+  .pied .masthead {
+    font-size: clamp(0.7rem, 1.45vw, 0.84rem);
+    /* p に掛かる行の折り返しの指定に負けないよう、ここでも折り返しを止める */
+    white-space: nowrap;
+  }
+
+  .pied .masthead .in {
+    padding-left: 4ch;
+  }
+
+  .pied-nom {
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .pied-nom + p {
+    margin-top: 0.3rem;
+  }
+
+  .pied-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1rem;
+  }
+
+  .pied-menu a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .pied-menu .ja {
+    display: none;
+  }
+
+  .pied-menu a:hover {
+    color: var(--red);
+  }
+
+  .cell.pied-bas {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-top: 0.45rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.82rem;
+  }
+
+  .pied-bas a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* ==========================================================================
+   動き：フィルムの継ぎ目と傷
+   レトリスムの映画（フィルムを直接刻む「シズリュール」）と、使い込まれたフィルムの映写にならう。
+   カーソルを載せた升目は黒く反転し、そのあいだだけ映写が始まる。
+   ・継ぎ目：溶かさずに、二コマだけ明滅して黒で止まる
+   ・縦の傷：同じ場所に居つづけ、コマごとに 1px ほど左右へ揺れ、ときどき途切れる。濃さは長さの途中で変わる
+   ・二本組の傷：ときどき現れて、ゆっくり横へ流れて消える
+   ・深い傷とほこり：一コマだけ、毎回ちがう場所に出る
+   ・ちらつき：黒の濃さがコマごとにわずかに揺れる
+   ・コマの揺れ：次回の回数が、ときどき上下に 1px ずれる
+   周期の違う動きを重ねてあるので、同じ並びはほとんど繰り返さない。使うのは細い線と位置だけ。
+
+   載せているあいだの動きは、閲覧者が自分で起こして自分で止められるので、OS の「動きを減らす」設定でも出す
+   （上の一括停止を !important で上書きしている。カスケードレイヤーの中の !important は外のものに勝つ）。
+   黒帯の傷だけは勝手に動くものなので、その設定では止まる。
+   ========================================================================== */
+@layer components {
+  /* 継ぎ目：黒 → 白 → 黒 */
+  @keyframes coupe {
+    0% { background-color: var(--color-ink); color: #fff; }
+    35% { background-color: #fff; color: var(--color-ink); }
+    70%, 100% { background-color: var(--color-ink); color: #fff; }
+  }
+
+  /* ちらつき：映写の光のむら */
+  @keyframes scintille {
+    0% { background-color: var(--color-ink); }
+    11% { background-color: #1b1b1b; }
+    15% { background-color: var(--color-ink); }
+    38% { background-color: #161616; }
+    46% { background-color: var(--color-ink); }
+    52% { background-color: #1e1e1e; }
+    55% { background-color: #121212; }
+    60% { background-color: var(--color-ink); }
+    83% { background-color: #171717; }
+    91% { background-color: var(--color-ink); }
+  }
+
+  /* 縦の傷（一本め）：ほぼ居つづける。--w1 は左右の揺れ、--s1 は長さ（0 0 で消える） */
+  @keyframes raie-1 {
+    0% { --w1: 0px; --s1: 1px 100%; }
+    5% { --w1: 1px; }
+    9% { --w1: 0px; }
+    17% { --w1: -1px; }
+    22% { --w1: 0px; --s1: 1px 58%; }
+    26% { --w1: 1px; --s1: 1px 100%; }
+    35% { --w1: 0px; }
+    39% { --w1: 1px; }
+    44% { --w1: 2px; }
+    52% { --w1: 1px; }
+    57% { --s1: 0 0; }
+    61% { --w1: 0px; --s1: 1px 100%; }
+    70% { --w1: -1px; }
+    74% { --w1: 0px; }
+    83% { --w1: 1px; --s1: 1px 80%; }
+    87% { --s1: 1px 100%; }
+    94% { --w1: 0px; }
+  }
+
+  /* 二本組の傷：現れて、横へ流れて、消える */
+  @keyframes raie-2 {
+    0% { --w2: 0px; --s2: 0 0; }
+    18% { --s2: 1px 100%; }
+    21% { --w2: 1px; }
+    29% { --w2: 2px; }
+    33% { --w2: 3px; }
+    38% { --s2: 1px 45%; }
+    41% { --w2: 4px; --s2: 1px 100%; }
+    46% { --w2: 5px; }
+    49% { --s2: 0 0; }
+    71% { --w2: -9px; --s2: 1px 100%; }
+    73% { --w2: -8px; }
+    76% { --w2: -9px; }
+    78% { --s2: 0 0; }
+  }
+
+  /* 深い傷：一、二コマだけ */
+  @keyframes raie-3 {
+    0% { --s3: 0 0; }
+    34% { --w3: 0px; --y3: 100%; --s3: 2px 38%; }
+    37% { --s3: 0 0; }
+    77% { --w3: 31px; --y3: 0%; --s3: 1px 22%; }
+    80% { --w3: 32px; --s3: 2px 30%; }
+    83% { --s3: 0 0; }
+  }
+
+  /* ほこり：一コマだけの小さな白い点 */
+  @keyframes grain {
+    0% { background-size: 0 0, 0 0, 0 0; }
+    7% { background-position: 34% 21%, 0 0, 0 0; background-size: 2px 2px, 0 0, 0 0; }
+    12% { background-size: 0 0, 0 0, 0 0; }
+    23% { background-position: 81% 66%, 9% 38%, 0 0; background-size: 1px 6px, 2px 1px, 0 0; }
+    28% { background-size: 0 0, 0 0, 0 0; }
+    41% { background-position: 0 0, 0 0, 55% 88%; background-size: 0 0, 0 0, 3px 2px; }
+    45% { background-size: 0 0, 0 0, 0 0; }
+    58% { background-position: 17% 12%, 66% 30%, 0 0; background-size: 2px 3px, 1px 1px, 0 0; }
+    62% { background-size: 0 0, 0 0, 0 0; }
+    79% { background-position: 92% 47%, 0 0, 0 0; background-size: 1px 11px, 0 0, 0 0; }
+    83% { background-size: 0 0, 0 0, 0 0; }
+    90% { background-position: 43% 55%, 73% 9%, 27% 71%; background-size: 1px 1px, 2px 2px, 1px 4px; }
+    94% { background-size: 0 0, 0 0, 0 0; }
+  }
+
+  /* コマの揺れ：ほとんど止まっていて、ときどき上下にずれる */
+  @keyframes cadre {
+    0% { transform: translate(0, 0); }
+    8% { transform: translate(0, -1px); }
+    13% { transform: translate(0, 0); }
+    31% { transform: translate(0, 1px); }
+    36% { transform: translate(0.5px, 0); }
+    44% { transform: translate(0, 0); }
+    62% { transform: translate(0, -1px); }
+    66% { transform: translate(0, -2px); }
+    70% { transform: translate(0, 0); }
+    88% { transform: translate(-0.5px, 1px); }
+    93% { transform: translate(0, 0); }
+  }
+
+  /* 黒帯の傷：七秒に二度、数コマのあいだ居て、揺れてから消える */
+  @keyframes amorce {
+    0% { --t: 0px; --a: 0 0; --b: 0 0; --c: 0 0; --d: 0 0; }
+    31% { --a: 1px 100%; }
+    32% { --t: 1px; --b: 2px 100%; }
+    33% { --t: 0px; --b: 0 0; }
+    34% { --t: -1px; --c: 1px 100%; }
+    35% { --t: 0px; --c: 0 0; }
+    36% { --t: 1px; --a: 1px 60%; }
+    37% { --a: 0 0; }
+    71% { --t: 0px; --d: 1px 100%; }
+    72% { --t: 1px; --c: 3px 100%; }
+    73% { --t: 0px; --c: 0 0; }
+    74% { --t: 2px; --a: 1px 100%; }
+    75% { --a: 0 0; --d: 0 0; }
+  }
+
+  .trait {
+    --t: 0px;
+    --a: 0 0;
+    --b: 0 0;
+    --c: 0 0;
+    --d: 0 0;
+    background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+    background-repeat: no-repeat;
+    background-position: calc(14% + var(--t)) 0, calc(52% + var(--t)) 0, calc(79% - var(--t)) 0, calc(63% + var(--t)) 0;
+    background-size: var(--a), var(--b), var(--c), var(--d);
+    animation: amorce 7s steps(1) infinite;
+  }
+
+  /* 足もとの黒帯は、ヘッダーの黒帯と同時に光らないよう半周ずらす */
+  footer .trait {
+    animation-delay: -3.5s;
+  }
+
+  /* 傷とほこりを載せる面（ふだんは見えない）。傷の居場所は升目の種類ごとに変える */
+  .nav,
+  a.row,
+  a.suite-cell,
+  a.prochain {
+    position: relative;
+    --h1: 22%;
+    --h2: 63%;
+    --h3: 47%;
+  }
+
+  .nav { --h1: 31%; --h2: 76%; --h3: 12%; }
+  .nav:nth-child(even) { --h1: 64%; --h2: 19%; --h3: 40%; }
+  a.prochain { --h1: 71%; --h2: 26%; --h3: 52%; }
+  a.suite-cell { --h1: 41%; --h2: 84%; --h3: 9%; }
+  a.suite-cell + a.suite-cell { --h1: 13%; --h2: 57%; --h3: 78%; }
+
+  .nav::before,
+  a.row::before,
+  a.suite-cell::before,
+  a.prochain::before,
+  .nav::after,
+  a.row::after,
+  a.suite-cell::after,
+  a.prochain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background-repeat: no-repeat;
+  }
+
+  /* 縦の傷。まっすぐには走らないので、面ごとわずかに傾ける */
+  .nav::before,
+  a.row::before,
+  a.suite-cell::before,
+  a.prochain::before {
+    --w1: 0px;
+    --s1: 1px 100%;
+    --w2: 0px;
+    --s2: 0 0;
+    --w3: 0px;
+    --y3: 100%;
+    --s3: 0 0;
+    transform: skewX(-0.35deg);
+    background-image:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4) 23%, rgb(255 255 255 / 0.95) 48%, rgb(255 255 255 / 0.25) 71%, rgb(255 255 255 / 0.8)),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.85) 35%, rgb(255 255 255 / 0.3) 60%, rgb(255 255 255 / 0.7)),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.6) 50%, rgb(255 255 255 / 0.2)),
+      linear-gradient(#fff, #fff);
+    background-position:
+      calc(var(--h1) + var(--w1)) 0,
+      calc(var(--h2) + var(--w2)) 0,
+      calc(var(--h2) + var(--w2) + 3px) 0,
+      calc(var(--h3) + var(--w3)) var(--y3);
+    background-size: var(--s1), var(--s2), var(--s2), var(--s3);
+  }
+
+  /* ほこり */
+  .nav::after,
+  a.row::after,
+  a.suite-cell::after,
+  a.prochain::after {
+    background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+    background-size: 0 0, 0 0, 0 0;
+  }
+
+  @media (hover: hover) {
+    .nav:hover,
+    a.row:hover > *,
+    a.suite-cell:hover,
+    a.prochain:hover {
+      background-color: var(--ink);
+      color: #fff;
+      animation: coupe 0.2s steps(1), scintille 1.9s steps(1) 0.2s infinite !important;
+    }
+
+    /* 行は升目のあいだの罫（行そのものの地）も、升目と同じ濃さで揺らす */
+    a.row:hover {
+      animation: scintille 1.9s steps(1) 0.2s infinite !important;
+    }
+
+    .nav:hover::before,
+    a.row:hover::before,
+    a.suite-cell:hover::before,
+    a.prochain:hover::before {
+      opacity: 1;
+      animation: raie-1 2.3s steps(1) infinite, raie-2 3.7s steps(1) infinite, raie-3 1.9s steps(1) infinite !important;
+    }
+
+    .nav:hover::after,
+    a.row:hover::after,
+    a.suite-cell:hover::after,
+    a.prochain:hover::after {
+      opacity: 0.9;
+      animation: grain 1.3s steps(1) infinite !important;
+    }
+
+    /* 次回：欄名の帯は逆に白へ抜き、回数は赤のままコマの揺れを付ける */
+    a.prochain:hover .bande {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    a.prochain:hover .big {
+      animation: cadre 1.7s steps(1) infinite !important;
+    }
+  }
+
+  /* キーボードで選んだときも反転する（明滅と傷は出さない） */
+  .nav:focus-visible,
+  a.row:focus-visible > *,
+  a.suite-cell:focus-visible,
+  a.prochain:focus-visible {
+    background-color: var(--ink);
+    color: #fff;
+    outline: none;
+  }
+}
+
+/* タブレット：本文の余白を詰める */
+@media (max-width: 1000px) {
+  .sheet .corps { padding-right: 1.6rem; padding-left: 1.4rem; }
+  /* 一列が細くなるので、回数の数字が升目からはみ出さないよう小さくする */
+  .row .n { font-size: 1.6rem; padding-inline: 0.6rem 0.2rem; }
+}
+
+/* スマートフォン：一列に積む。台帳は「番号＋本文」の二段に組み替える */
+@media (max-width: 760px) {
+  .sheet {
+    --pad-x: 0.95rem;
+    width: min(100% - 1.5rem, 76rem);
+    margin-top: 0.75rem;
+  }
+
+  .sheet .s12, .sheet .s10, .sheet .s9, .sheet .s7, .sheet .s6,
+  .sheet .s5, .sheet .s4, .sheet .s3, .sheet .s2,
+  .sheet .logo, .sheet .nom, .sheet .row {
+    grid-column: 1 / -1;
+  }
+
+  .sheet .lbl {
+    grid-row: auto !important;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.8rem;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .sheet .lbl .numero {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .meta-mid { display: none; }
+
+  .logo { padding-top: 1.1rem; padding-bottom: 1rem; }
+  .logo .masthead { font-size: clamp(0.95rem, 4.6vw, 1.2rem); }
+  .pied .masthead { font-size: 0.9rem; }
+  .site-search { width: 100%; }
+
+  .nom { flex-direction: column; gap: 0.6rem; padding-top: 0.8rem; padding-bottom: 0.9rem; }
+  .nom .ja { writing-mode: horizontal-tb; letter-spacing: 0.2em; }
+  .nom .ja br { display: none; }
+
+  .sheet .nav { grid-column: span 4; padding: 0.6rem 0.5rem 0.75rem 0.7rem; }
+  .sheet .lbl h2 { white-space: normal; }
+
+  .intro { padding-right: var(--pad-x); }
+  .prochain .big { font-size: 3.4rem; }
+
+  .thead { display: none !important; }
+
+  .sheet .row {
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    gap: 0;
+    padding: 0.95rem 0 1.05rem;
+    background: #fff;
+    row-gap: 0.3rem;
+  }
+
+  .row > * {
+    grid-column: 2 !important;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .row .n {
+    grid-column: 1 !important;
+    grid-row: 1 / span 3;
+    padding-top: 0.15rem;
+    padding-left: var(--pad-x);
+    font-size: 1.75rem;
+  }
+
+  .row .d,
+  .row .w,
+  .row .cat { padding-top: 0; }
+
+  .row .w .nm { display: inline; }
+  .row .w .nm + .nm::before { content: "、"; }
+
+  .sheet .annonce,
+  .sheet .entree,
+  .sheet .lien-row,
+  .sheet .pager { grid-template-columns: minmax(0, 1fr); }
+
+  .annonce > *,
+  .entree > *,
+  .lien-row > *,
+  .pager > * { grid-column: 1 !important; }
+
+  .lien-row,
+  .pager { padding: 0.7rem 0 !important; }
+
+  .sheet a.row:hover,
+  .sheet a.row:focus-visible { background: var(--ink); }
+
+  .corps { padding: 1.2rem var(--pad-x) 2.2rem; }
+  .rail-in { position: static; }
+  .fiche { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: 0.6rem; }
+  .fiche dt, .fiche dd { margin: 0; padding: 0.4rem 0; border-top: 1px solid var(--color-ink); }
+  .fiche dd { font-size: 0.82rem; }
+
+  .suite-cell.is-empty { display: none; }
+  .suite-cell.is-right { text-align: left; }
 }

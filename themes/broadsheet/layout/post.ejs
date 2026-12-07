@@ -1,52 +1,55 @@
 <%
 const postTags = page.tags && page.tags.length ? page.tags.toArray() : [];
 const categoryList = page.categories && page.categories.length ? page.categories.toArray() : [];
-// 研究会の記録記事は front matter の seance（開催情報）を右のパネルに出す
+// 研究会の記録記事は front matter の seance（開催情報）を左の欄に出す
 const seance = page.seance || null;
 const kicker = page.kicker || (categoryList.length ? categoryList[0].name : '記事');
+const n = seance_number(page);
 %>
 
-<section class="mt-8 space-y-8">
-  <article class="overflow-hidden px-4 sm:px-6 lg:px-10 xl:px-12">
-    <div class="border-b border-black px-6 py-6 sm:px-8 xl:px-10">
-      <div class="grid gap-8 <%= seance ? 'xl:grid-cols-[minmax(0,1.8fr)_minmax(18rem,0.95fr)]' : '' %> xl:items-start">
-        <div>
-          <p class="eyebrow"><%= kicker %></p>
-          <h1 class="mt-5 font-serif text-[1.3rem] md:text-[1.55rem] font-extrabold leading-[1.6] tracking-[0.02em]"><%= page.title %></h1>
-          <div class="mt-5">
-            <%- partial('_partial/article-meta', { post: page }) %>
-          </div>
-          <% if (page.description) { %>
-            <div class="mt-6 max-w-4xl text-base leading-8 text-black/80 sm:text-lg">
-              <p><%= page.description %></p>
-            </div>
-          <% } %>
-        </div>
-
-        <% if (seance) { %>
-          <div class="seance-panel bg-black text-paper p-6 -rotate-1">
-            <p class="eyebrow is-coral is-flat">開催情報</p>
-            <dl class="mt-4 text-[0.95rem]">
-              <% if (seance.date) { %><dt>日時</dt><dd><%= seance.date %></dd><% } %>
-              <% if (seance.place) { %><dt>会場</dt><dd><%= seance.place %></dd><% } %>
-              <% if (seance.format) { %><dt>形式</dt><dd><%= seance.format %></dd><% } %>
-              <% if (seance.speakers) { %><dt>登壇</dt><dd><%= [].concat(seance.speakers).join('、') %></dd><% } %>
-            </dl>
-          </div>
-        <% } %>
-      </div>
-    </div>
-
-    <div class="<%= editorial_body_class(page) %> px-6 py-8 sm:px-8 xl:px-10">
-      <%- editorial_render_body(page) %>
-    </div>
-
-    <%- partial('_partial/post-facts', { page: page, postTags: postTags, categoryList: categoryList }) %>
-  </article>
-
-  <div class="xl:grid xl:grid-cols-3">
-    <div class="xl:col-span-3">
-      <%- partial('_partial/sidebar', { current: 'post' }) %>
-    </div>
+<aside class="cell s3 rail">
+  <div class="rail-in">
+    <% if (n) { %>
+      <span class="note" lang="fr">séance</span>
+      <span class="numero"><%= pad_number(n, 2) %></span>
+    <% } else { %>
+      <span class="note"><%= date(page.date, 'YYYY.MM.DD') %></span>
+    <% } %>
+    <dl class="fiche">
+      <% if (seance && seance.date) { %><dt>日時</dt><dd><%= seance.date %></dd><% } %>
+      <% if (seance && seance.place) { %><dt>会場</dt><dd><%= seance.place %></dd><% } %>
+      <% if (seance && seance.format) { %><dt>形式</dt><dd><%= seance.format %></dd><% } %>
+      <% if (seance && seance.speakers) { %><dt>登壇</dt><dd><%= [].concat(seance.speakers).join('、') %></dd><% } %>
+      <% if (categoryList.length) { %><dt>分類</dt><dd><a href="<%= url_for(categoryList[0].path) %>"><%= categoryList[0].name %></a></dd><% } %>
+    </dl>
   </div>
-</section>
+</aside>
+
+<article class="cell s9 corps">
+  <%# 題が見出し語で始まるとき（「第五回研究会　…」）は、見出し語を重ねて出さない %>
+  <% if (!String(page.title || '').startsWith(kicker)) { %><p class="kick"><%= kicker %></p><% } %>
+  <h1 class="titre"><%= page.title %></h1>
+  <% if (page.description) { %><p class="lead"><%= page.description %></p><% } %>
+
+  <div class="<%= editorial_body_class(page) %>">
+    <%- editorial_render_body(page) %>
+  </div>
+
+  <dl class="colophon">
+    <dt>掲載日</dt><dd><%= date(page.date, 'YYYY年M月D日') %></dd>
+    <% if (postTags.length) { %>
+      <dt>タグ</dt>
+      <dd class="tags"><% postTags.forEach(function(tag) { %><a href="<%= url_for(tag.path) %>">#<%= tag.name %></a><% }) %></dd>
+    <% } %>
+  </dl>
+</article>
+
+<%# 前後の記事。片方しかないときは空いた升目をそのまま残す %>
+<nav class="suite" aria-label="前後の記事">
+  <% if (page.next) { %>
+    <a class="cell s6 suite-cell" href="<%= url_for(page.next.path) %>"><span class="note">← précédent　前の記事</span><span class="t"><%= page.next.title %></span></a>
+  <% } else { %><span class="cell s6 suite-cell is-empty" aria-hidden="true"></span><% } %>
+  <% if (page.prev) { %>
+    <a class="cell s6 suite-cell is-right" href="<%= url_for(page.prev.path) %>"><span class="note">次の記事　suivant →</span><span class="t"><%= page.prev.title %></span></a>
+  <% } else { %><span class="cell s6 suite-cell is-empty" aria-hidden="true"></span><% } %>
+</nav>

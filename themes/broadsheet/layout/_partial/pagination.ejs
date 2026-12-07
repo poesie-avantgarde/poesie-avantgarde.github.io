@@ -1,6 +1,8 @@
-<nav class="pagination-shell mt-10 py-5" aria-label="Pagination">
-  <%- paginator({
-    prev_text: '← 前へ',
-    next_text: '次へ →'
-  }) %>
-</nav>
+<%# 台帳の最後の行に置くページ送り。ページが一つしかなければ何も出さない（左の見出しの行数もそれに合わせる） %>
+<% if (page.total > 1) { %>
+  <nav class="row pager" aria-label="ページ送り">
+    <div class="c10 pagination-shell">
+      <%- paginator({ prev_text: '← 前へ', next_text: '次へ →' }) %>
+    </div>
+  </nav>
+<% } %>

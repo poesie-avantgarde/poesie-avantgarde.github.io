@@ -1,0 +1,27 @@
+<%
+// 台帳の一行。kind が 'seance' なら研究会の行（番号・日付・題目・登壇）、それ以外は記事の行（日付・題目・分類）
+const rowCategories = post.categories && post.categories.length ? post.categories.toArray() : [];
+%>
+<% if (kind === 'seance') {
+  const n = seance_number(post);
+  const speakers = post.seance && post.seance.speakers ? [].concat(post.seance.speakers) : [];
+%>
+  <a class="row seance" href="<%= url_for(post.path) %>">
+    <span class="c1 n"><%= n ? pad_number(n, 2) : '—' %></span>
+    <span class="c2 d"><%= date(post.date, 'YYYY.MM.DD') %></span>
+    <div class="c5 t">
+      <% if (post.kicker) { %><span class="kick"><%= post.kicker %></span><% } %>
+      <h3><%= (post.title || '').replace(/^第.+?回研究会\s*/, '') || post.title %></h3>
+    </div>
+    <span class="c2 w"><% speakers.forEach(function(s) { %><span class="nm"><%= s %></span><% }) %></span>
+  </a>
+<% } else { %>
+  <a class="row entree" href="<%= url_for(post.path) %>">
+    <span class="c2 d"><%= date(post.date, 'YYYY.MM.DD') %></span>
+    <div class="c6 t">
+      <h3><%= post.title %></h3>
+      <p><%= post.description || editorial_summary(post, 110) %></p>
+    </div>
+    <span class="c2 cat"><%= rowCategories.length ? rowCategories[0].name : '' %></span>
+  </a>
+<% } %>

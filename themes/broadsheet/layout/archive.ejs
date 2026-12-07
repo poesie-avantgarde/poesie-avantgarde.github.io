@@ -2,43 +2,40 @@
 const archivePosts = page.posts ? page.posts.toArray() : [];
 let archiveTitle = 'アーカイブ';
 let archiveIntro = '';
+let archiveLabel = 'archives';
+const meetingsLabel = (theme.author_card && theme.author_card.category) || '研究会';
 
 if (is_category()) {
   archiveTitle = page.category;
+  archiveLabel = page.category === meetingsLabel ? 'séances' : 'catégorie';
   archiveIntro = (theme.category_intro && theme.category_intro[page.category]) || '';
 } else if (is_tag()) {
   archiveTitle = `#${page.tag}`;
+  archiveLabel = 'mot-clé';
 } else if (is_year()) {
   archiveTitle = `${page.year}年`;
 } else if (is_month()) {
   archiveTitle = `${page.year}年${page.month}月`;
 }
+const isMeetings = is_category() && page.category === meetingsLabel;
+// 左の見出しは、題の行・（研究会なら列の見出し）・各行・ページ送りの行をまとめて縦に貫く
+const rowSpan = 1 + (isMeetings ? 1 : 0) + archivePosts.length + (page.total > 1 ? 1 : 0);
 %>
 
-<section class="mt-8 space-y-8">
-  <div class="px-4 sm:px-6 lg:px-10 xl:px-12">
-    <div class="p-6 sm:p-8">
-      <p class="eyebrow">アーカイブ</p>
-      <h1 class="mt-5 font-serif text-[1.35rem] md:text-[1.6rem] font-extrabold leading-[1.5] tracking-[0.04em]"><%= archiveTitle %></h1>
-      <% if (archiveIntro) { %>
-      <p class="mt-4 max-w-3xl text-base leading-7 text-black/78 sm:text-lg">
-        <%= archiveIntro %>
-      </p>
-      <% } %>
-    </div>
+<div class="cell s2 lbl" style="grid-row: span <%= rowSpan %>">
+  <span class="note" lang="fr"><%= archiveLabel %></span>
+  <span class="numero"><%= pad_number(archivePosts.length, 2) %></span>
+  <span class="note">件</span>
+</div>
+<div class="cell s10 tete">
+  <h1 class="titre"><%= archiveTitle %></h1>
+  <% if (archiveIntro) { %><p class="lead"><%= archiveIntro %></p><% } %>
+</div>
 
-    <div class="story-stack mt-6">
-      <% archivePosts.forEach(function(post) { %>
-        <%- partial('_partial/post-card', { post: post, compact: true }) %>
-      <% }) %>
-    </div>
-
-    <%- partial('_partial/pagination') %>
-  </div>
-
-  <div class="xl:grid xl:grid-cols-3">
-    <div class="xl:col-span-3">
-      <%- partial('_partial/sidebar', { current: 'archive' }) %>
-    </div>
-  </div>
-</section>
+<% if (isMeetings) { %>
+  <div class="row thead note" aria-hidden="true"><span class="c1">n°</span><span class="c2">date</span><span class="c5">titre</span><span class="c2">intervenants</span></div>
+<% } %>
+<% archivePosts.forEach(function(post) { %>
+  <%- partial('_partial/ledger-row', { post: post, kind: isMeetings ? 'seance' : 'index' }) %>
+<% }) %>
+<%- partial('_partial/pagination') %>

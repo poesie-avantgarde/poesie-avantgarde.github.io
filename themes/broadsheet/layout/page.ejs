@@ -1,23 +1,13 @@
-<section class="mt-8 space-y-8">
-  <article class="overflow-hidden px-4 sm:px-6 lg:px-10 xl:px-12">
-    <div class="border-b border-black px-6 py-6 sm:px-8 xl:px-10">
-      <p class="eyebrow <%= page.kicker_class || '' %>"><%= page.kicker || 'ページ' %></p>
-      <h1 class="mt-5 font-serif text-[1.35rem] md:text-[1.6rem] font-extrabold leading-[1.5] tracking-[0.04em]"><%= page.title %></h1>
-      <% if (page.description) { %>
-        <p class="mt-5 max-w-3xl text-base leading-8 text-black/80 sm:text-lg"><%= page.description %></p>
-      <% } %>
-    </div>
-
-    <div class="<%= editorial_body_class(page) %> px-6 py-8 sm:px-8 xl:px-10">
-      <%- editorial_render_body(page) %>
-    </div>
-  </article>
-
-  <% if (page.sidebar !== false) { %>
-  <div class="xl:grid xl:grid-cols-3">
-    <div class="xl:col-span-3">
-      <%- partial('_partial/sidebar', { current: 'page' }) %>
-    </div>
+<aside class="cell s3 rail">
+  <div class="rail-in">
+    <span class="note" lang="fr"><%= String(page.kicker || 'page').toLowerCase() %></span>
+    <% if (page.description) { %><p class="rail-desc"><%= page.description %></p><% } %>
   </div>
-  <% } %>
-</section>
+</aside>
+
+<article class="cell s9 corps">
+  <h1 class="titre"><%= page.title %></h1>
+  <div class="<%= editorial_body_class(page) %>">
+    <%- editorial_render_body(page) %>
+  </div>
+</article>

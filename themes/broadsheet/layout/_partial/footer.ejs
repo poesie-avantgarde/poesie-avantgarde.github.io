@@ -4,46 +4,27 @@ const menuEntries = [].concat(theme.menu || []);
 const contact = theme.contact || {};
 %>
 
-<footer class="border-t border-white bg-black text-white">
-  <div class="site-frame px-4 py-10 sm:px-6 lg:px-10 xl:px-12">
-    <div class="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(16rem,0.8fr)] lg:items-start">
-      <div>
-        <p class="masthead text-3xl sm:text-4xl leading-none" lang="fr" aria-hidden="true"><%- theme.masthead || siteName %></p>
-        <h2 class="deck-ja mt-4 text-base"><%= siteName %></h2>
-        <p class="mt-4 max-w-2xl text-sm leading-7 text-white/76">
-          <%= theme.footer_note %>
-        </p>
-      </div>
-
-      <nav aria-label="フッター">
-        <p class="eyebrow is-coral">サイト内</p>
-        <div class="mt-4 grid gap-3 text-left">
-          <% menuEntries.forEach(function(item) { %>
-            <a href="<%= url_for(item.url) %>" class="group flex items-baseline gap-3 text-sm text-white/80 transition-colors hover:text-white">
-              <span class="w-24 font-[family-name:var(--font-type)] text-[0.98rem] tracking-[0.08em]" lang="en"><%= item.en %></span>
-              <span class="text-[0.7rem] tracking-[0.1em] text-white/55 group-hover:text-coral"><%= item.ja %></span>
-            </a>
-          <% }) %>
-        </div>
-      </nav>
-
-      <div>
-        <p class="eyebrow is-cyan">連絡先</p>
-        <div class="mt-4 space-y-2 text-sm leading-7 text-white/80">
-          <% if (contact.note) { %><p><%= contact.note %></p><% } %>
-          <% if (contact.email) { %>
-            <p><a class="underline underline-offset-4 hover:text-white" href="mailto:<%= contact.email %>"><%= contact.email %></a></p>
-          <% } %>
-          <% if (contact.github) { %>
-            <p><a class="underline underline-offset-4 hover:text-white" href="<%= contact.github %>">GitHub</a></p>
-          <% } %>
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-8 flex flex-wrap justify-between gap-2 border-t border-white/60 pt-4 text-[0.72rem] tracking-[0.14em] text-white/62">
-      <span>&copy; <%= new Date().getFullYear() %> <%= siteName %></span>
-      <span>Theme: <a class="underline underline-offset-4 hover:text-white" href="https://github.com/Lame-Fortuna/broadsheet">Broadsheet</a> (MIT)</span>
-    </div>
+<%# 足もと：本文とは太い罫で区切り、同じ罫紙の続きとして白い升目に打つ %>
+<footer class="sheet-band">
+  <div class="trait" aria-hidden="true"></div>
+  <div class="cell s3 pied">
+    <p class="masthead" lang="fr" aria-hidden="true"><%- frappe(theme.masthead || siteName) %></p>
+  </div>
+  <div class="cell s5 pied">
+    <p class="pied-nom"><%= siteName %></p>
+    <% if (contact.note) { %><p><%= contact.note %></p><% } %>
+    <% if (contact.email) { %><p><a class="lien" href="mailto:<%= contact.email %>"><%= contact.email %></a></p><% } %>
+  </div>
+  <nav class="cell s4 pied" aria-label="フッター">
+    <ul class="pied-menu">
+      <% menuEntries.forEach(function(item, i) { %>
+        <li><a href="<%= url_for(item.url) %>"><span class="note"><%= pad_number(i + 1, 2) %></span><span lang="fr"><%= item.fr || item.en %></span><span class="ja"><%= item.ja %></span></a></li>
+      <% }) %>
+    </ul>
+  </nav>
+  <div class="cell s12 pied pied-bas note">
+    <%# © はタイプライターにないので (c) と打つ %>
+    <span>(c) <%= new Date().getFullYear() %> <%= siteName %></span>
+    <span lang="en">Theme: <a href="https://github.com/Lame-Fortuna/broadsheet">Broadsheet</a> (MIT)</span>
   </div>
 </footer>

@@ -129,3 +129,39 @@ hexo.extend.helper.register('editorial_body_class', function (page) {
       return 'article-body pattern-freeform';
   }
 });
+
+// 「第三回研究会」のような見出しから回数を取り出す（なければ null）
+const KANJI_NUMBERS = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+
+hexo.extend.helper.register('seance_number', function (post) {
+  const match = String((post && (post.kicker || post.title)) || '').match(/第\s*([一二三四五六七八九十]|\d+)\s*回/);
+  if (!match) return null;
+  return KANJI_NUMBERS[match[1]] || parseInt(match[1], 10) || null;
+});
+
+// 題字を一打ずつ <span> に分ける（app.css の .masthead .k で、活字の癖とインクのむらを付ける）。
+// k-xx は文字コード（同じ字には同じ癖）、nN は何打めか（一打ごとのむら）。タグと空白はそのまま通す。
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+hexo.extend.helper.register('frappe', function (html) {
+  let strike = 0;
+  return String(html).replace(/<[^>]*>|&#\d+;|&#x[0-9a-f]+;|&[a-z]+;|\s+|[^<\s]/giu, (piece) => {
+    if (piece[0] === '<' || /^\s+$/.test(piece)) return piece;
+    let char = piece;
+    if (piece.length > 1 && piece[0] === '&') {
+      const name = piece.slice(1, -1);
+      if (name[0] === '#') {
+        char = String.fromCodePoint(/^#x/i.test(name) ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10));
+      } else {
+        char = ENTITIES[name.toLowerCase()] || piece;
+      }
+    }
+    const code = char.codePointAt(0).toString(16);
+    return `<span class="k k-${code} n${strike++}">${piece}</span>`;
+  });
+});
+
+// 2桁・3桁のゼロ埋め（ショパンの本のノンブルにならう）
+hexo.extend.helper.register('pad_number', function (value, width = 2) {
+  return String(value).padStart(width, '0');
+});

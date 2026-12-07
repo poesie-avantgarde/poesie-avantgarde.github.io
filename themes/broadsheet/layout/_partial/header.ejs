@@ -1,7 +1,5 @@
 <%
-// Updated fallbacks to reflect a theme demo
 const siteName = (config.title && config.title !== 'Hexo') ? config.title : (theme.brand_title || 'The Broadsheet Theme');
-const deck = config.description || theme.deck || 'A classic, editorial-style web theme designed for modern storytellers, visual blogs, and art collages.';
 const menuEntries = [].concat(theme.menu || []);
 // いまのページの項目に印を付ける。分類のページを指す項目は、その分類の記事を開いているときにも付ける
 const categoryOf = url => { const m = String(url).match(/^\/categories\/([^/]+)\/$/); return m ? decodeURI(m[1]) : null; };
@@ -11,81 +9,61 @@ const isHere = item => {
   const category = categoryOf(item.url);
   return !!(category && is_post() && page.categories && page.categories.toArray().some(c => c.name === category));
 };
-const searchPosts = site.posts
-  ? site.posts.sort('date', -1).toArray().map(function(post) {
-      return {
-        title: post.title || 'Untitled',
-        url: url_for(post.path),
-        summary: editorial_summary(post, 90)
-      };
-    })
-  : [];
+const allPosts = site.posts ? site.posts.sort('date', -1).toArray() : [];
+const searchPosts = allPosts.map(function(post) {
+  return {
+    title: post.title || 'Untitled',
+    url: url_for(post.path),
+    summary: editorial_summary(post, 90)
+  };
+});
 
+// 刷り口の注記：研究会の回数と年の幅（記事から数える）。幅はタイプライターにあるハイフンで打つ
+const meetingsLabel = (theme.author_card && theme.author_card.category) || '研究会';
+const meetingPosts = allPosts.filter(p => p.categories && p.categories.toArray().some(c => c.name === meetingsLabel));
+const seanceNumbers = meetingPosts.map(p => seance_number(p)).filter(Boolean);
+const years = meetingPosts.map(p => p.date.year());
+const seanceSpan = seanceNumbers.length
+  ? `séances ${pad_number(Math.min(...seanceNumbers), 2)}-${pad_number(Math.max(...seanceNumbers), 2)}, ${Math.min(...years)}-${Math.max(...years)}`
+  : '';
 
-// 新聞の日付欄の代わりに欧文の副題を置く（ビルド日を出すと古く見えるため）
 const masthead = theme.masthead || siteName;
-const deckFr = theme.deck_fr || '';
+// 会名は「と」のあとで二行に分けて縦に組む
+const nameLines = String(siteName).replace(/^(.+?と)(.+)$/, '$1\n$2').split('\n');
 %>
 
-<header class="mb-8">
-  <div class="site-frame border-b-2 border-black">
-    <div class="flex flex-col pt-6">
-
-      <!-- Navbar -->
-      <div class="site-navbar site-frame fixed inset-x-0 top-0 z-50 flex flex-nowrap items-center justify-between gap-2 border-b-2 border-black px-3 py-2 sm:gap-4 sm:px-4">
-        <div class="flex min-w-0 shrink flex-nowrap items-center gap-x-3 gap-y-2 sm:gap-x-5">
-          <% if (menuEntries.length) { %>
-            <nav class="nav-bi-list flex min-w-0 flex-nowrap items-center gap-x-4 overflow-x-auto py-1.5 sm:gap-x-6 [scrollbar-width:none]" aria-label="サイト内">
-              <% menuEntries.forEach(function(item) { %>
-                <a href="<%= url_for(item.url) %>" class="nav-bi" lang="en" aria-label="<%= item.ja %>（<%= item.en %>）"<% if (isHere(item)) { %> aria-current="page"<% } %>>
-                  <span class="en"><%= item.en %></span>
-                  <span class="ja" lang="ja" aria-hidden="true"><%= item.ja %></span>
-                </a>
-              <% }) %>
-            </nav>
-          <% } %>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-3">
-          <form class="group/search relative flex h-9 w-9 shrink-0 items-center justify-end overflow-visible transition-[width] duration-200 ease-out focus-within:w-[min(12rem,46vw)] hover:w-[min(12rem,46vw)] sm:focus-within:w-[min(18rem,72vw)] sm:hover:w-[min(18rem,72vw)]" data-site-search>
-            <label for="site-search" class="sr-only">記事を検索</label>
-            <input
-              id="site-search"
-              type="search"
-              name="q"
-              autocomplete="off"
-              placeholder="検索"
-              class="h-9 w-full border-0 bg-transparent py-2 pl-9 pr-3 text-sm text-black opacity-0 outline-none ring-0 transition-opacity placeholder:text-black/50 focus:border-0 focus:outline-none focus:ring-0 group-focus-within/search:opacity-100 group-hover/search:opacity-100"
-              data-site-search-input
-            >
-            <span class="pointer-events-none absolute bottom-1 left-9 right-3 h-px bg-black opacity-0 transition-opacity group-focus-within/search:opacity-100 group-hover/search:opacity-100" aria-hidden="true"></span>
-            <button type="submit" class="absolute left-0 top-0 flex h-9 w-9 items-center justify-center text-black transition-colors hover:bg-black hover:text-paper" aria-label="検索">
-              <svg class="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                <path d="m21 21-4.3-4.3m1.3-5.2a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="absolute right-0 top-full z-50 mt-2 hidden w-[min(16rem,88vw)] border-2 border-black/50 bg-stone-100 text-black shadow-sm sm:w-[min(18rem,72vw)]" data-site-search-results></div>
-          </form>
-        </div>
-      </div>
-
-      <!-- Title -->
-      <div class="mt-11 overflow-visible text-center sm:mt-12">
-        <a href="<%= url_for('/') %>" class="inline-block" aria-label="<%= siteName %>（トップへ）">
-          <span class="masthead block break-words text-[2.6rem] sm:text-5xl lg:text-[3.6rem] leading-[0.95] text-black" lang="fr" aria-hidden="true"><%- masthead %></span>
-        </a>
-      </div>
-
-      <!-- Description Banner -->
-      <div class="pt-3 pb-3 text-center">
-        <p class="deck-ja text-[0.95rem] sm:text-base text-black"><%= siteName %></p>
-        <% if (deckFr) { %>
-          <p class="deck-fr mt-1 text-[0.72rem] sm:text-xs" lang="fr"><%= deckFr %></p>
-        <% } %>
-      </div>
-
-    </div>
+<header class="sheet-band">
+  <div class="cell s12 meta">
+    <%# 欧文の会名は題字そのものになったので、ここでは回数と年の幅だけを出す %>
+    <% if (seanceSpan) { %><span class="note meta-mid" lang="fr"><%= seanceSpan %></span><% } %>
+    <form class="site-search" role="search" data-site-search>
+      <%# 書類の記入欄のように、欄名のあとに下線の空欄を置く %>
+      <label for="site-search" class="note" lang="fr">rechercher :</label>
+      <input id="site-search" type="search" name="q" autocomplete="off" placeholder="検索" aria-label="記事を検索" data-site-search-input>
+      <div class="site-search-results hidden" data-site-search-results></div>
+    </form>
   </div>
+
+  <a class="cell s10 logo" href="<%= url_for('/') %>" aria-label="<%= siteName %>（トップへ）">
+    <span class="masthead" lang="fr" aria-hidden="true"><%- frappe(masthead) %></span>
+  </a>
+  <div class="cell s2 nom">
+    <p class="ja"><%- nameLines.map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>') %></p>
+  </div>
+
+  <% if (menuEntries.length) { %>
+    <nav class="nav-row" aria-label="サイト内">
+      <% menuEntries.forEach(function(item, i) { %>
+        <a class="cell nav" href="<%= url_for(item.url) %>"<% if (isHere(item)) { %> aria-current="page"<% } %>>
+          <span class="note"><%= pad_number(i + 1, 2) %></span>
+          <span class="fr" lang="fr"><%= item.fr || item.en %></span>
+          <span class="ja"><%= item.ja %></span>
+        </a>
+      <% }) %>
+    </nav>
+  <% } %>
+
+  <div class="trait" aria-hidden="true"></div>
 
   <script>
     (() => {
@@ -95,6 +73,7 @@ const deckFr = theme.deck_fr || '';
 
       const input = form.querySelector('[data-site-search-input]');
       const results = form.querySelector('[data-site-search-results]');
+      const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
       const closeResults = () => {
         results.classList.add('hidden');
@@ -112,18 +91,9 @@ const deckFr = theme.deck_fr || '';
           .filter((post) => `${post.title} ${post.summary}`.toLowerCase().includes(query))
           .slice(0, 5);
 
-        if (!matches.length) {
-          results.innerHTML = '<p class="px-3 py-2 text-xs font-bold tracking-widest text-black/60">該当する記事はありません</p>';
-          results.classList.remove('hidden');
-          return;
-        }
-
-        results.innerHTML = matches.map((post) => `
-          <a href="${post.url}" class="block border-b border-black px-3 py-2 last:border-b-0 hover:bg-black hover:text-paper">
-            <span class="block text-sm font-bold leading-snug">${post.title}</span>
-            <span class="mt-1 block text-xs leading-5 opacity-75">${post.summary}</span>
-          </a>
-        `).join('');
+        results.innerHTML = matches.length
+          ? matches.map((post) => `<a href="${post.url}"><span class="t">${escape(post.title)}</span><span class="s">${escape(post.summary)}</span></a>`).join('')
+          : '<p class="vide">該当する記事はありません</p>';
         results.classList.remove('hidden');
       };
 
@@ -132,14 +102,10 @@ const deckFr = theme.deck_fr || '';
         if (!form.contains(event.target)) closeResults();
       });
       form.addEventListener('submit', (event) => {
+        event.preventDefault();
         const firstMatch = results.querySelector('a');
-        if (!input.value.trim()) {
-          event.preventDefault();
-          input.focus();
-        } else if (firstMatch) {
-          event.preventDefault();
-          window.location.href = firstMatch.href;
-        }
+        if (firstMatch) window.location.href = firstMatch.href;
+        else input.focus();
       });
     })();
   </script>

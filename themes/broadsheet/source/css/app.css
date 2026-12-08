@@ -1298,8 +1298,11 @@
     gap: 1rem;
   }
 
+  /* 会名は「と」のあとの改行だけで二行に組む。iPad の Safari は縦書きの行の長さを短く見積もり、
+     「戦後前／衛研究会」のように途中で折ることがあるので、改行の位置のほかでは折らせない */
   .nom .ja {
     writing-mode: vertical-rl;
+    white-space: nowrap;
     font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: 0.2em;
@@ -2357,7 +2360,7 @@
   .site-search { width: 100%; }
 
   .nom { flex-direction: column; gap: 0.6rem; padding-top: 0.8rem; padding-bottom: 0.9rem; }
-  .nom .ja { writing-mode: horizontal-tb; letter-spacing: 0.2em; }
+  .nom .ja { writing-mode: horizontal-tb; white-space: normal; letter-spacing: 0.2em; }
   .nom .ja br { display: none; }
 
   .sheet .nav { grid-column: span 4; padding: 0.6rem 0.5rem 0.75rem 0.7rem; }

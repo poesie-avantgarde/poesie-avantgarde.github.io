@@ -171,7 +171,9 @@ function removeGenerated() {
       if (f.endsWith('.md') && readFrontMatter(p).drive_id) fs.rmSync(p);
     }
   }
-  for (const d of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+  // source/ は中身がすべて書き出し物なので、git には残らず、まっさらな checkout ではまだないことがある
+  const entries = fs.existsSync(sourceDir) ? fs.readdirSync(sourceDir, { withFileTypes: true }) : [];
+  for (const d of entries) {
     if (!d.isDirectory() || d.name.startsWith('_')) continue;
     const p = path.join(sourceDir, d.name, 'index.md');
     if (fs.existsSync(p) && readFrontMatter(p).drive_id) {

@@ -18,12 +18,12 @@ const searchPosts = allPosts.map(function(post) {
   };
 });
 
-// 刷り口の注記：会の種類と、始まった年（いちばん古い研究会の記事の年）。回を重ねても書き換えずにすむ
+// 刷り口の注記：略号、会の種類、始まった年（いちばん古い研究会の記事の年）。回を重ねても書き換えずにすむ
 const meetingsLabel = (theme.author_card && theme.author_card.category) || '研究会';
 const meetingYears = allPosts
   .filter(p => p.categories && p.categories.toArray().some(c => c.name === meetingsLabel))
   .map(p => p.date.year());
-const depuis = meetingYears.length ? `séminaire de recherche, depuis ${Math.min(...meetingYears)}` : '';
+const depuis = meetingYears.length ? `séminaire de recherche depuis ${Math.min(...meetingYears)}` : '';
 
 const masthead = theme.masthead || siteName;
 // 会名は「と」のあとで二行に分けて縦に組む
@@ -32,8 +32,8 @@ const nameLines = String(siteName).replace(/^(.+?と)(.+)$/, '$1\n$2').split('\n
 
 <header class="sheet-band">
   <div class="cell s12 meta">
-    <%# 欧文の会名は題字そのものになったので、ここでは会の種類と始まった年だけを出す %>
-    <% if (depuis) { %><span class="note meta-mid" lang="fr"><%= depuis %></span><% } %>
+    <%# 欧文の会名は題字そのものになったので、ここでは略号と会の種類と始まった年だけを出す %>
+    <% if (depuis) { %><span class="note meta-mid" lang="fr">LAAG, <%= depuis %></span><% } %>
     <form class="site-search" role="search" data-site-search>
       <%# 書類の記入欄のように、欄名のあとに下線の空欄を置く %>
       <label for="site-search" class="note" lang="fr">rechercher :</label>

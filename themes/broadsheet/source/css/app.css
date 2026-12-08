@@ -2126,19 +2126,13 @@
     text-wrap: balance;
   }
 
-  /* 和文の本文：両端揃え、一字下げ、行頭の括弧を詰める */
+  /* 和文の本文：両端揃え、行頭の括弧を詰める（段落の頭は下げない） */
   .intro p,
   .corps .article-body > p,
   .corps .article-body blockquote p {
     text-align: justify;
     text-justify: inter-character;
     text-spacing-trim: space-first;
-    text-indent: 1em;
-  }
-
-  /* 紹介文は字間を 0.03em 開けているので、字下げも一字ぶんに合わせる */
-  .intro p {
-    text-indent: 1.03em;
   }
 
   .corps .lead {
@@ -2232,6 +2226,92 @@
   .corps .exposes .qui small { display: inline; margin: 0 0 0 0.5em; }
   .corps .exposes .quoi { margin-top: 0.15rem; }
 }
+
+
+
+
+
+
+
+
+
+/* >>> fond-lettriste */
+/* 題字の欄の右下の角に、タイプライターで打った扇を置く。題字の語が角から題字のほうへ四分円に開き、字に解けて消える。
+   欄の外には出さない。字は同じタイプライターの字、色は灰がかった茶の一色。
+   透けるインクなので、行が重なる角のあたりだけ濃くなる。中身は helpers.js の rayons */
+@layer components {
+  .logo { position: relative; overflow: hidden; }
+  .logo .masthead { position: relative; z-index: 1; }
+
+  .rayons {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    color: rgb(128 112 96 / 0.3);
+    font-family: var(--font-type);
+    font-size: 0.9rem;
+    line-height: 1;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+  }
+
+  .rayons span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: pre;
+    transform-origin: 0 50%;
+    transform: rotate(var(--a));
+    translate: 0 -50%;
+    -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 96%);
+    mask-image: linear-gradient(to right, #000 25%, transparent 96%);
+  }
+}
+
+/* スマートフォンでは題字が欄の幅いっぱいになり、扇が字の下に入りこむので出さない。印刷にも出さない */
+@media (max-width: 760px), print {
+  .rayons { display: none; }
+}
+/* <<< fond-lettriste */
+
+/* >>> kasure */
+/* 地と紙：紙面の外の地には、古い謄写版・コピーのような粒と横すじとむらを薄く出す（紙面の升目は白いまま）。
+   紙面はその上に置いた一枚の紙として、わずかに浮かせる。
+   ノイズはブラウザーの SVG フィルター（feTurbulence）で作る。横すじの一枚は、継ぎ目が画面に出ないよう 3840px 幅にしてある */
+@layer components {
+  :root {
+    --k-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0 0.3 1.6 0 0 0 -0.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --k-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.48 0 0 0 0 0.38 0.5 0 0 0 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    --k-streak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3840' height='700'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0015 0.35' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0 0.34 1.3 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+    /* 紙の落とす影の色（墨ではなく、地の茶に寄せる） */
+    --kage: 70 58 46;
+  }
+
+  /* 地。白い紗を厚くかけて、かすれはごく薄く、目を向ければわかる程度に抑える */
+  body {
+    background-image: linear-gradient(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.8)), var(--k-grain), var(--k-streak), var(--k-mottle);
+    background-size: auto, 300px 300px, 3840px 700px, 900px 900px;
+  }
+
+  /* 紙面：地の上に置いた一枚の紙として、わずかに浮かせる。縁のすぐ下の細い影と、遠くへ広がる淡い影を重ねる */
+  .sheet {
+    box-shadow:
+      0 1px 0 rgb(var(--kage) / 0.08),
+      0 2px 3px rgb(var(--kage) / 0.07),
+      0 14px 28px -10px rgb(var(--kage) / 0.14),
+      0 40px 60px -30px rgb(var(--kage) / 0.16);
+  }
+}
+
+@media print {
+  body { background-image: none; }
+  .sheet { box-shadow: none; }
+}
+/* <<< kasure */
 
 /* タブレット：本文の余白を詰める */
 @media (max-width: 1000px) {

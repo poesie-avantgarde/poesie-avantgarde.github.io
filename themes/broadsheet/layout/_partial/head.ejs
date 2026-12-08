@@ -87,8 +87,11 @@ const absoluteImage = pageImage
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;800&family=Special+Elite&display=swap" rel="stylesheet">
   <meta name="description" content="<%= metaDescription %>">
+  <%# ファヴィコン：略号 LAAG を白地に打ち、太い罫で囲む（Special Elite で描いた画像。favicon.ico は 16・32・48px） %>
   <% if (theme.favicon) { %>
     <%- favicon_tag(theme.favicon) %>
+    <link rel="icon" type="image/png" sizes="192x192" href="<%- url_for('/favicon.png') %>">
+    <link rel="apple-touch-icon" href="<%- url_for('/apple-touch-icon.png') %>">
   <% } %>
   <meta property="og:type" content="<%= is_post() ? 'article' : 'website' %>">
   <meta property="og:title" content="<%= finalTitle %>">

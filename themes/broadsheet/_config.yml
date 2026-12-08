@@ -7,7 +7,7 @@ menu:
   - { en: Works, fr: travaux, ja: 刊行物, url: /travaux/ }
   - { en: Archive, fr: archives, ja: アーカイブ, url: /archives/ }
 
-favicon: /favicon.svg
+favicon: /favicon.ico
 
 # 簡易パスワード（公開前の目隠し）。パスワードの SHA-256 を入れる。
 # 一般公開するときは、この行を消すか空にする

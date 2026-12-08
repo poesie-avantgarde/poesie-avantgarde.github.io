@@ -161,6 +161,58 @@ hexo.extend.helper.register('frappe', function (html) {
   });
 });
 
+// 題字の欄の右下の角に、タイプライターで打った扇（タイプストラクト）を置く。
+// 題字の語を角から放射状に打ち、題字のほうへ行くほど字に解けて間があいていく。
+// 字はすべて題字のもの。乱数は種を決めてあるので、毎回同じ図になる（app.css の .rayons）。
+function typoRandom(seed) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+function escapeTypo(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const TYPO_WORDS = ['LETTRISME', 'AVANT-GARDES', "d'après-GUERRE"];
+
+// 扇：原点から放射する行。語を二度打ち、そこから先は字に解けて間があいていく。
+// len 字まで打ったあと、別の乱数で extend 字まで打ち足す（打ち足しても、それまでの並びは変わらない）
+function fan(seed, { n, from, to, len, extend = len, lead = 0, loosen = 0.45, drop = 90 }) {
+  const r = typoRandom(seed);
+  const r2 = typoRandom(seed + 7);
+  const rays = [];
+  for (let j = 0; j < n; j++) {
+    const angle = from + j * ((to - from) / (n - 1)) + (r() - 0.5) * 2.2;
+    const w = TYPO_WORDS[(j * 5 + Math.floor(r() * 2)) % TYPO_WORDS.length];
+    let s = ' '.repeat(lead) + w + (j % 4 === 2 ? ' & ' : ' ') + w + ' ';
+    let k = 0;
+    let gap = 1;
+    const strike = (rand, limit) => {
+      while (s.length < limit) {
+        const ch = w[k % w.length];
+        k++;
+        if (rand() < 0.15 + (s.length - lead) / drop) { s += ' '; continue; }
+        s += ch + ' '.repeat(gap);
+        if (rand() < loosen) gap++;
+      }
+    };
+    strike(r, len);
+    strike(r2, extend);
+    rays.push(`<span style="--a:${angle.toFixed(1)}deg">${escapeTypo(s.trimEnd())}</span>`);
+  }
+  return rays.join('');
+}
+
+const RAYONS = '<span class="rayons" aria-hidden="true">'
+  + fan(1974, { n: 15, from: 182, to: 268, len: 64, extend: 96, loosen: 0.3, drop: 150 })
+  + '</span>';
+
+hexo.extend.helper.register('rayons', function () {
+  return RAYONS;
+});
+
 // 2桁・3桁のゼロ埋め（ショパンの本のノンブルにならう）
 hexo.extend.helper.register('pad_number', function (value, width = 2) {
   return String(value).padStart(width, '0');

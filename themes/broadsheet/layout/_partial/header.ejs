@@ -18,14 +18,12 @@ const searchPosts = allPosts.map(function(post) {
   };
 });
 
-// 刷り口の注記：研究会の回数と年の幅（記事から数える）。幅はタイプライターにあるハイフンで打つ
+// 刷り口の注記：会の種類と、始まった年（いちばん古い研究会の記事の年）。回を重ねても書き換えずにすむ
 const meetingsLabel = (theme.author_card && theme.author_card.category) || '研究会';
-const meetingPosts = allPosts.filter(p => p.categories && p.categories.toArray().some(c => c.name === meetingsLabel));
-const seanceNumbers = meetingPosts.map(p => seance_number(p)).filter(Boolean);
-const years = meetingPosts.map(p => p.date.year());
-const seanceSpan = seanceNumbers.length
-  ? `séances ${pad_number(Math.min(...seanceNumbers), 2)}-${pad_number(Math.max(...seanceNumbers), 2)}, ${Math.min(...years)}-${Math.max(...years)}`
-  : '';
+const meetingYears = allPosts
+  .filter(p => p.categories && p.categories.toArray().some(c => c.name === meetingsLabel))
+  .map(p => p.date.year());
+const depuis = meetingYears.length ? `séminaire de recherche, depuis ${Math.min(...meetingYears)}` : '';
 
 const masthead = theme.masthead || siteName;
 // 会名は「と」のあとで二行に分けて縦に組む
@@ -34,8 +32,8 @@ const nameLines = String(siteName).replace(/^(.+?と)(.+)$/, '$1\n$2').split('\n
 
 <header class="sheet-band">
   <div class="cell s12 meta">
-    <%# 欧文の会名は題字そのものになったので、ここでは回数と年の幅だけを出す %>
-    <% if (seanceSpan) { %><span class="note meta-mid" lang="fr"><%= seanceSpan %></span><% } %>
+    <%# 欧文の会名は題字そのものになったので、ここでは会の種類と始まった年だけを出す %>
+    <% if (depuis) { %><span class="note meta-mid" lang="fr"><%= depuis %></span><% } %>
     <form class="site-search" role="search" data-site-search>
       <%# 書類の記入欄のように、欄名のあとに下線の空欄を置く %>
       <label for="site-search" class="note" lang="fr">rechercher :</label>
@@ -46,6 +44,8 @@ const nameLines = String(siteName).replace(/^(.+?と)(.+)$/, '$1\n$2').split('\n
 
   <a class="cell s10 logo" href="<%= url_for('/') %>" aria-label="<%= siteName %>（トップへ）">
     <span class="masthead" lang="fr" aria-hidden="true"><%- frappe(masthead) %></span>
+    <%# 欄の右下の角から、題字の語を放射状に打った扇（helpers.js の rayons） %>
+    <%- rayons() %>
   </a>
   <div class="cell s2 nom">
     <p class="ja"><%- nameLines.map(l => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>') %></p>
